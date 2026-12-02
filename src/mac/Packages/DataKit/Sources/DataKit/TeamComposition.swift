@@ -48,8 +48,13 @@ public enum CompHint: Equatable, Sendable {
     case enemyMostlyMagic(Double)
     case manyEnemyAssassins(Int)
     case noAllyFrontline
+    /// The own team leans on one damage type – easy to itemize against.
+    case allyMostlyPhysical(Double)
+    case allyMostlyMagic(Double)
+    /// Several tanks or durable fighters on the enemy side.
+    case manyEnemyFrontliners(Int)
 
-    /// At most two hints, most relevant first. Damage needs three visible enemies to mean anything.
+    /// At most three hints, most relevant first. Damage needs three visible champions to mean anything.
     public static func hints(ally: TeamProfile, enemy: TeamProfile) -> [CompHint] {
         var hints: [CompHint] = []
         if enemy.count >= 3, let share = enemy.physicalShare {
@@ -65,6 +70,16 @@ public enum CompHint: Equatable, Sendable {
         if ally.count >= 4, ally.frontline == 0 {
             hints.append(.noAllyFrontline)
         }
-        return Array(hints.prefix(2))
+        if ally.count >= 3, let share = ally.physicalShare {
+            if share >= 0.75 {
+                hints.append(.allyMostlyPhysical(share))
+            } else if share <= 0.25 {
+                hints.append(.allyMostlyMagic(1 - share))
+            }
+        }
+        if enemy.frontline >= 3 {
+            hints.append(.manyEnemyFrontliners(enemy.frontline))
+        }
+        return Array(hints.prefix(3))
     }
 }

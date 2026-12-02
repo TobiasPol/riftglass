@@ -69,6 +69,16 @@ public actor DataDragon {
         return result
     }
 
+    /// Tips and ability names of one champion (`key` = Data Dragon key, e.g. `MonkeyKing`), cached
+    /// per patch on disk like the other files.
+    public func championDetail(key: String, version: String) async throws -> ChampionDetail {
+        let container: DataContainer<ChampionDetail> = try await file("champion/\(key).json", version: version)
+        guard let detail = container.data[key] ?? container.data.values.first else {
+            throw URLError(.cannotParseResponse)
+        }
+        return detail
+    }
+
     // MARK: - Asset URLs
 
     public nonisolated func championIconURL(_ champion: Champion, version: String) -> URL {

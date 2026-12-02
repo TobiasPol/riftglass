@@ -1,0 +1,42 @@
+{
+ "type": "champion",
+ "format": "standAloneComplex",
+ "version": "16.23.1",
+ "data": {
+  "Ahri": {
+   "id": "Ahri",
+   "key": "103",
+   "name": "Ahri",
+   "allytips": [
+    "Use Charm to set up your combos, it will make landing Orb of Deception and Fox-Fire dramatically easier.",
+    "Initiate team fights using Charm, and chase down stragglers with Spirit Rush.",
+    "Spirit Rush enables Ahri's abilities, it opens up paths for Charm, helps double hitting with Orb of Deception, and closes to make use of Fox-Fire."
+   ],
+   "enemytips": [
+    "Ahri's survivability is dramatically reduced when her Ultimate, Spirit Rush, is down.",
+    "Stay behind minions to make Charm difficult to land, this will reduce Ahri's damage potential significantly."
+   ],
+   "passive": {
+    "name": "Essence Theft"
+   },
+   "spells": [
+    {
+     "id": "AhriQ",
+     "name": "Orb of Deception"
+    },
+    {
+     "id": "AhriW",
+     "name": "Fox-Fire"
+    },
+    {
+     "id": "AhriE",
+     "name": "Charm"
+    },
+    {
+     "id": "AhriR",
+     "name": "Spirit Rush"
+    }
+   ]
+  }
+ }
+}

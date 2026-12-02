@@ -42,6 +42,7 @@ extension ChampSelectCoordinator {
         updateBriefing()
         guard let championId else { return }
         builds = []
+        resetInsight()
         Task { await loadBuilds(for: championId, session: session) }
     }
 
@@ -63,8 +64,9 @@ extension ChampSelectCoordinator {
             championName: champion.name,
             mode: queue.mode
         )
+        let ref = ChampionRef(id: championId, key: key)
         let loaded = await loader.load(
-            champion: ChampionRef(id: championId, key: key),
+            champion: ref,
             role: role,
             queue: queue,
             patch: staticData?.version
@@ -73,6 +75,10 @@ extension ChampSelectCoordinator {
               chosenManualRole == manualRole, Self.buildKey(queue) == Self.buildKey(effectiveQueue)
         else { return }
         applyLoadedBuilds(loaded, championKey: key, role: role)
+        // Empty means OP.GG failed or has nothing – asking again for the insight would not help.
+        if !loaded.isEmpty {
+            loadInsight(champion: ref, role: role, queue: queue)
+        }
     }
 
     private func resolvedLoadRole(

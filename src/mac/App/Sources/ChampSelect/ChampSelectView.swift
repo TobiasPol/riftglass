@@ -59,7 +59,13 @@ struct ChampSelectView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 BriefingSection(coordinator: coordinator)
+                if coordinator.championId != nil, let insight = coordinator.insight {
+                    ChampionInsightCard(coordinator: coordinator, insight: insight)
+                }
                 builds
+                if coordinator.settings.briefingEnabled {
+                    ChampionTipsCard(coordinator: coordinator)
+                }
             }
         }
         .scrollIndicators(.never)

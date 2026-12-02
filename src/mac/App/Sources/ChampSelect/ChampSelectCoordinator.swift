@@ -33,6 +33,12 @@ final class ChampSelectCoordinator {
     @ObservationIgnored var lastAugmentBoard: AugmentBoard?
     var isLoadingBuilds = false
     private(set) var staticData: StaticData?
+    /// OP.GG statistics of the own champion in its lane (`ChampSelectCoordinator+Insights`).
+    var insight: ChampionInsight?
+    @ObservationIgnored var insightKey: String?
+    /// Riot's tips and ability names per champion ID; kept for the app run.
+    var championDetails: [Int: ChampionDetail] = [:]
+    @ObservationIgnored var detailRequests: Set<Int> = []
     /// Lane matchup, team comp and counter picks (`ChampSelectCoordinator+Briefing`).
     var briefing = ChampSelectBriefing()
     var actionState: ActionState = .idle
@@ -100,6 +106,7 @@ final class ChampSelectCoordinator {
         if Self.buildKey(newQueue) != Self.buildKey(old), let championId {
             builds = []
             augmentBoard = nil
+            resetInsight()
             Task { await loadBuilds(for: championId, session: session) }
         }
         updateBriefing()
@@ -153,6 +160,7 @@ final class ChampSelectCoordinator {
         assignedRole = nil
         builds = []
         augmentBoard = nil
+        resetInsight()
         isLoadingBuilds = false
         autoImportedKey = nil
         activeImportToken = nil
@@ -196,6 +204,7 @@ final class ChampSelectCoordinator {
         assignedRole = newRole
         actionState = .idle
         builds = []
+        resetInsight()
         if let newChampion {
             Task { await loadBuilds(for: newChampion, session: session) }
         } else {

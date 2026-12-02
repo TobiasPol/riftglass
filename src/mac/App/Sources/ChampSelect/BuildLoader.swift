@@ -6,10 +6,10 @@ import StatsKit
 /// client are deliberately not used (neither as extra options nor as a fallback).
 /// Which statistics are used depends on the detected queue (`BuildQueue(queue:)`).
 struct BuildLoader {
-    let opgg: any BuildProvider
+    let opgg: any BuildProvider & ChampionInsightProvider
     private let logger = Logger(subsystem: "de.polleydigital.riftglass", category: "BuildLoader")
 
-    init(opgg: any BuildProvider = OPGGBuildProvider()) {
+    init(opgg: any BuildProvider & ChampionInsightProvider = OPGGBuildProvider()) {
         self.opgg = opgg
     }
 
@@ -23,6 +23,18 @@ struct BuildLoader {
 
     func load(champion: ChampionRef, role: Role?, queue: GameQueue, patch: String?) async -> [BuildOption] {
         await fetch(champion: champion, role: role, queue: queue, patch: patch) ?? []
+    }
+
+    /// Tier, skill priority, matchups and late items from the same OP.GG answer as the builds (served
+    /// from its cache after `load`). Nil without OP.GG data or when OP.GG could not be asked.
+    func insight(champion: ChampionRef, role: Role?, queue: GameQueue, patch: String?) async -> ChampionInsight? {
+        guard let buildQueue = BuildQueue(queue: queue) else { return nil }
+        do {
+            return try await opgg.insight(for: champion, role: role ?? .middle, queue: buildQueue, patch: patch)
+        } catch {
+            logger.notice("OP.GG insight unavailable: \(String(describing: error), privacy: .public)")
+            return nil
+        }
     }
 
     /// Skill order for the in-game overlay when champ select did not provide one (app started late).

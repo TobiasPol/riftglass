@@ -45,4 +45,14 @@ struct TeamCompositionTests {
         #expect(CompHint.hints(ally: team("Garen"), enemy: team("Zed", "Talon")) == [.manyEnemyAssassins(2)])
         #expect(TeamProfile(champions: []).physicalShare == nil)
     }
+
+    @Test func oneSidedAllyDamageAndEnemyFrontline() {
+        let enemy = team("Garen", "MonkeyKing", "Malphite")
+        #expect(enemy.frontline == 3)
+        let hints = CompHint.hints(ally: team("Zed", "Talon", "Jinx"), enemy: enemy)
+        #expect(hints.count == 3)
+        guard case .enemyMostlyPhysical = hints.first else { Issue.record("expected physical hint"); return }
+        guard case .allyMostlyPhysical = hints[1] else { Issue.record("expected ally hint"); return }
+        #expect(hints.last == .manyEnemyFrontliners(3))
+    }
 }

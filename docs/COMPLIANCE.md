@@ -55,6 +55,12 @@ Diese Datei ist verbindlich; Features, die hier als verboten stehen, werden nich
   Ban-Hovers, gelockte Gegner – keine Gegner-Hovers, keine gegnerischen Bans vor der Aufdeckung. Die
   Meisterschaft ist eigene Daten aus der LCU und verlässt den Mac nicht. Die eigene Ban-Absicht bleibt in der
   Liste; nur Bans der Mitspieler werden ausgeblendet.
+- Champion-Statistik und Tipps im Champ Select (abschaltbar über das Matchup-Briefing): OP.GG-Statistiken nur
+  des eigenen Champions (Tier, Raten, Skill-Max-Order, Combos, stärkste/schwächste Lane-Matchups, Late-Game-Items
+  mit Winrate) – statische Daten vor dem Spiel, als Statistik formuliert, nie als Anweisung. Riots eigene Tipps
+  (Data Dragon `allytips`/`enemytips`) nur für den eigenen Champion und gelockte, sichtbare Gegner – keine
+  Gegner-Hovers. In Fun-Modi (URF, One for All, Ultimate Spellbook) keine Statistik, weil OP.GG dort nur
+  Ranked-Zahlen liefert.
 - Ränge aller 10 Spieler (wie Porofessor/Blitz): nur Spieler des eigenen Spiels, abschaltbar.
 - Nutzung der OP.GG-MCP-Schnittstelle in einer App: OP.GG vor dem Release informiert/anfragen. Dabei auch
   das Lesen der Augment-Seite ansprechen und den MCP-Fehler melden (`lol_list_aram_augments` ohne Tier 0–2).

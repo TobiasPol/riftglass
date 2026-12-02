@@ -14,9 +14,12 @@ def ok(key):
     entry = catalog.get(key, {})
     if entry.get("shouldTranslate") is False:
         return True
-    unit = entry.get("localizations", {}).get("de", {}).get("stringUnit", {})
+    de = entry.get("localizations", {}).get("de", {})
+    # Plural variations: every form must be translated.
+    units = [form.get("stringUnit", {}) for form in de.get("variations", {}).get("plural", {}).values()]
+    units = units or [de.get("stringUnit", {})]
     # Xcode adds untranslated entries as state "new" with the English value – those don't count.
-    return unit.get("state") == "translated" and bool(unit.get("value", "").strip())
+    return all(u.get("state") == "translated" and bool(u.get("value", "").strip()) for u in units)
 missing = sorted(k for k in keys if not ok(k))
 for key in missing:
     print(f"missing German translation: {key!r}")

@@ -56,6 +56,7 @@ extension ChampSelectCoordinator {
         ].joined(separator: "|")
         guard key != briefing.teamsKey else { return }
         briefing.teamsKey = key
+        loadChampionDetails([championId].compactMap(\.self) + enemies.map(\.championId))
         briefing.ally = TeamProfile(champions: session.allyChampionIds.compactMap { data.champion($0) })
         briefing.enemy = TeamProfile(champions: enemies.compactMap { data.champion($0.championId) })
         briefing.hints = CompHint.hints(ally: briefing.ally, enemy: briefing.enemy)
