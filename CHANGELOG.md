@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 - **Champ select: champion stats card.** Next to the builds, your champion's OP.GG tier with its rank in the
   lane and the trend since the last patch, win/pick/ban rate, KDA, damage type, difficulty, the ability max
   order with ability names, OP.GG's skill combos, the three lane matchups it wins and loses (outlined when that
