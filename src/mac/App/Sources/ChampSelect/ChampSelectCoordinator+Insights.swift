@@ -18,6 +18,8 @@ extension ChampSelectCoordinator {
         guard key != insightKey else { return }
         insightKey = key
         insight = nil
+        // Ability names for the max order, independent of the tips (briefing) setting.
+        loadChampionDetails([champion.id])
         Task { [loader] in
             let value = await loader.insight(champion: champion, role: role, queue: queue, patch: staticData?.version)
             guard key == insightKey else { return }
@@ -35,27 +37,32 @@ extension ChampSelectCoordinator {
     }
 
     /// Riot's tips for the own champion and every visible enemy. Each champion is read once per app
-    /// run (Data Dragon caches the file per patch on disk); a failed read is retried on the next update.
+    /// run (Data Dragon caches the file per patch on disk). A failed read stays blocked for
+    /// `detailRetryDelay`, so the frequent WAMP updates retry it without flooding an unreachable CDN.
     func loadChampionDetails(_ ids: [Int]) {
         guard let data = staticData else { return }
         for id in Set(ids) where championDetails[id] == nil && !detailRequests.contains(id) {
             guard let champion = data.champion(id) else { continue }
             detailRequests.insert(id)
             Task { [dataDragon, logger] in
-                defer { detailRequests.remove(id) }
                 do {
                     let detail = try await dataDragon.championDetail(key: champion.id, version: data.version)
                     championDetails[id] = detail
                 } catch {
                     logger.notice("Champion tips unavailable: \(String(describing: error), privacy: .public)")
+                    try? await Task.sleep(for: Self.detailRetryDelay)
                 }
+                detailRequests.remove(id)
             }
         }
     }
 
-    /// Visible enemies, in pick order.
+    static let detailRetryDelay = Duration.seconds(30)
+
+    /// Visible enemy champions, in pick order, each once (One for All repeats a champion).
     var visibleEnemyIds: [Int] {
-        session?.enemyPicks.map(\.championId) ?? []
+        var seen = Set<Int>()
+        return (session?.enemyPicks ?? []).map(\.championId).filter { seen.insert($0).inserted }
     }
 
     private func prefetchInsightIcons(_ insight: ChampionInsight) {
