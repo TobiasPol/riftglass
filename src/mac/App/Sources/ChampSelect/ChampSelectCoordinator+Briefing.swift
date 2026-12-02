@@ -54,6 +54,9 @@ extension ChampSelectCoordinator {
             mode.rawValue,
             BuildQueue(queue: effectiveQueue)?.rawValue ?? "-"
         ].joined(separator: "|")
+        // Before the key check, so a failed read is retried on an unchanged draft (deduplicated and
+        // throttled in `loadChampionDetails`).
+        loadChampionDetails([championId].compactMap(\.self) + enemies.map(\.championId))
         guard key != briefing.teamsKey else { return }
         briefing.teamsKey = key
         briefing.ally = TeamProfile(champions: session.allyChampionIds.compactMap { data.champion($0) })

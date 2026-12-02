@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+- **Champ select: champion stats card.** Next to the builds, your champion's OP.GG tier with its rank in the
+  lane and the trend since the last patch, win/pick/ban rate, KDA, damage type, difficulty, the ability max
+  order with ability names, OP.GG's skill combos, the three lane matchups it wins and loses (outlined when that
+  champion is already in the enemy team) and late-game item options with their win rates. It comes from the
+  same OP.GG request as the build, so no extra traffic.
+- **Champion tips.** Riot's tips (Data Dragon, in the app's language) for playing your champion, against your
+  lane opponent (open) and against every other visible enemy (collapsed). Part of the matchup briefing setting.
+- **More team hints.** The Teams card now also notes when your own team leans on one damage type and when the
+  enemy has three or more durable champions (up to three hints instead of two).
+
 ## 0.8.0
 - **Champ select: lane switcher, stat shards and matchup builds.** Switch between all five lanes in the docked
   panel to compare role-specific OP.GG builds and matchup briefings. Build cards now show the three stat

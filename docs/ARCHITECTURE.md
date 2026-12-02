@@ -47,6 +47,14 @@ eigenen Picks, `OPGGCounterProvider` (`weak_counters`) + `pickable-champion-ids`
 Schlüssel im `ChampSelectBriefing` verhindern Arbeit bei identischen WAMP-Sessions und verwerfen späte
 Antworten für einen alten Pick.
 
+Champion-Statistik und Tipps (`ChampSelectCoordinator+Insights`): `OPGGBuildProvider` fragt in derselben
+`lol_get_champion_analysis`-Anfrage wie den Build auch Tier/Rang (mit Vor-Patch-Rang), Raten, KDA, Schadensart,
+Skill-Max-Order, Combos, `strong_`/`weak_counters` und fünfte/sechste Items ab (`ChampionInsight`, Cache-Schlüssel
+`-v2`); `BuildLoader.insight` liest nach den Builds dieselbe gecachte Antwort. Riots Tipps und Fähigkeitsnamen
+kommen aus Data Dragons `champion/<Key>.json` (`DataDragon.championDetail`, `ChampionDetail`, pro Patch auf Platte)
+– nicht aus OP.GGs `lol_list_champion_details`, das Namen wie `KOG_MAW` ablehnt und dann die ganze Anfrage verwirft.
+Geladen für den eigenen Champion und die sichtbaren Gegner, sobald sich der Briefing-Schlüssel ändert.
+
 Pick- und Ban-Optionen (`ChampSelectCoordinator+Draft`, nur Summoner's Rift mit bekannter eigener Lane):
 `DraftInput` (Session → Lane, eigener Champion, offener Ban/Pick, Mitspieler mit Lane, sichtbare Gegner,
 Bans der Mitspieler) → `DraftSources` (parallel, jede Quelle optional): OP.GG-Tierliste (`LaneMeta`, dieselbe

@@ -11,6 +11,26 @@
         }
       }
     },
+    "#%lld in %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "#%1$lld auf %2$@"
+          }
+        }
+      }
+    },
+    "#%lld overall": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "#%lld insgesamt"
+          }
+        }
+      }
+    },
     "%@ CS/min": {
       "localizations": {
         "de": {
@@ -111,8 +131,38 @@
         }
       }
     },
+    "%@ – in the enemy team": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ – im gegnerischen Team"
+          }
+        }
+      }
+    },
+    "%@: %@ win rate · %@ games": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ Winrate · %3$@ Spiele"
+          }
+        }
+      }
+    },
     "%lld": {
       "shouldTranslate": false
+    },
+    "%lld durable enemies – penetration or %%-health damage is an option.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld robuste Gegner – Durchdringung oder %%-Leben-Schaden ist eine Option."
+          }
+        }
+      }
     },
     "%lld enemy assassins – defensive items are an option.": {
       "localizations": {
@@ -140,6 +190,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld Skillpunkte"
+          }
+        }
+      }
+    },
+    "%lld tips": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Tipp"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Tipps"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tip"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tips"
+                }
+              }
+            }
           }
         }
       }
@@ -377,6 +467,26 @@
         }
       }
     },
+    "Ban rate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banrate"
+          }
+        }
+      }
+    },
+    "Basic attack": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normaler Angriff"
+          }
+        }
+      }
+    },
     "Beats your %@ (%@)": {
       "localizations": {
         "de": {
@@ -489,6 +599,16 @@
         }
       }
     },
+    "Champion stats": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Champion-Statistik"
+          }
+        }
+      }
+    },
     "Check for updates automatically": {
       "localizations": {
         "de": {
@@ -515,6 +635,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Caches leeren"
+          }
+        }
+      }
+    },
+    "Combos": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combos"
           }
         }
       }
@@ -611,12 +741,32 @@
         }
       }
     },
+    "Data: Riot": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daten: Riot"
+          }
+        }
+      }
+    },
     "Diagnostics & Cache": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Diagnose & Cache"
+          }
+        }
+      }
+    },
+    "Difficulty %lld/10": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwierigkeit %lld/10"
           }
         }
       }
@@ -687,6 +837,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spiel lädt …"
+          }
+        }
+      }
+    },
+    "Games": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiele"
           }
         }
       }
@@ -861,6 +1021,16 @@
         }
       }
     },
+    "KDA": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KDA"
+          }
+        }
+      }
+    },
     "KP %@": {
       "localizations": {
         "de": {
@@ -927,6 +1097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Letztes Spiel"
+          }
+        }
+      }
+    },
+    "Late game": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Late Game"
           }
         }
       }
@@ -1031,12 +1211,32 @@
         }
       }
     },
-    "Matchup briefing (lane opponent, teams)": {
+    "Magic damage": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Matchup-Briefing (Lane-Gegner, Teams)"
+            "value": "Magischer Schaden"
+          }
+        }
+      }
+    },
+    "Matchup briefing (lane opponent, teams, champion tips)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matchup-Briefing (Lane-Gegner, Teams, Champion-Tipps)"
+          }
+        }
+      }
+    },
+    "Max order": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max-Reihenfolge"
           }
         }
       }
@@ -1047,6 +1247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mid"
+          }
+        }
+      }
+    },
+    "Mixed damage": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemischter Schaden"
           }
         }
       }
@@ -1224,6 +1434,16 @@
         }
       }
     },
+    "Physical damage": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Physischer Schaden"
+          }
+        }
+      }
+    },
     "Pick & ban options (counters, synergies, your mastery)": {
       "localizations": {
         "de": {
@@ -1264,6 +1484,16 @@
         }
       }
     },
+    "Pick rate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pickrate"
+          }
+        }
+      }
+    },
     "Picked %@ · banned %@": {
       "localizations": {
         "de": {
@@ -1274,12 +1504,32 @@
         }
       }
     },
+    "Places gained or lost since the last patch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plätze gewonnen oder verloren seit dem letzten Patch"
+          }
+        }
+      }
+    },
     "Play style: %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Spielweise: %@"
+          }
+        }
+      }
+    },
+    "Playing %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ spielen"
           }
         }
       }
@@ -1596,6 +1846,16 @@
       "extractionState": "manual",
       "comment": "Item set block title from StatsKit, looked up at runtime (BuildText.blockTitle)."
     },
+    "Strong against": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stark gegen"
+          }
+        }
+      }
+    },
     "Strong augments": {
       "localizations": {
         "de": {
@@ -1698,6 +1958,16 @@
         }
       }
     },
+    "Tips": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipps"
+          }
+        }
+      }
+    },
     "Top": {
       "localizations": {
         "de": {
@@ -1768,6 +2038,16 @@
         }
       }
     },
+    "Weak against": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwach gegen"
+          }
+        }
+      }
+    },
     "Welcome to Riftglass": {
       "localizations": {
         "de": {
@@ -1784,6 +2064,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sieg"
+          }
+        }
+      }
+    },
+    "Win rate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winrate"
           }
         }
       }
@@ -1814,6 +2104,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Team"
+          }
+        }
+      }
+    },
+    "Your team ~%@ magic – physical damage would be harder to itemize against.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Team ~%@ magisch – physischer Schaden wäre schwerer zu kontern."
+          }
+        }
+      }
+    },
+    "Your team ~%@ physical – magic damage would be harder to itemize against.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Team ~%@ physisch – magischer Schaden wäre schwerer zu kontern."
+          }
+        }
+      }
+    },
+    "Your win rate vs. %@: %@ (%@ games)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Winrate gegen %1$@: %2$@ (%3$@ Spiele)"
           }
         }
       }

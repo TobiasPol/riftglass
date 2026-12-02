@@ -1,11 +1,19 @@
 import Foundation
 import os
 
+/// Source of the champion statistics shown next to the builds (tier, skill priority, matchups).
+public protocol ChampionInsightProvider: Sendable {
+    func insight(for champion: ChampionRef, role: Role, queue: BuildQueue, patch: String?) async throws
+        -> ChampionInsight?
+}
+
 /// Builds from OP.GG's public MCP server: one aggregated build per champion and role, with stats.
-public struct OPGGBuildProvider: BuildProvider {
+/// The same answer carries the `ChampionInsight`, so both cost one request.
+public struct OPGGBuildProvider: BuildProvider, ChampionInsightProvider {
     static let fields = [
         "champion",
-        "data.summary.average_stats.{play,win_rate,pick_rate,ban_rate,tier}",
+        "data.summary.average_stats.{play,win_rate,pick_rate,ban_rate,kda,tier,rank}",
+        "data.summary.average_stats.tier_data.{rank,rank_prev_patch}",
         "data.runes.{primary_page_id,primary_rune_ids[],secondary_page_id,secondary_rune_ids[],"
             + "stat_mod_ids[],play,win}",
         "data.starter_items.{ids[],play,win}",
@@ -13,8 +21,13 @@ public struct OPGGBuildProvider: BuildProvider {
         "data.boots.{ids[],play,win}",
         "data.fourth_items[].{ids[],play,win}",
         "data.summoner_spells.{ids[],play,win}",
-        "data.skills.{order[],play,win}"
-    ]
+        "data.skills.{order[],play,win}",
+        "data.fifth_items[].{ids[],play,win,pick_rate}",
+        "data.sixth_items[].{ids[],play,win,pick_rate}",
+        "data.skill_masteries.{ids[],play}",
+        "data.skill_combos[].{name}",
+        "data.damage_type"
+    ] + OPGGCounterProvider.fields
 
     private let client: OPGGClient
     private let cache: ResponseCache
@@ -31,27 +44,53 @@ public struct OPGGBuildProvider: BuildProvider {
         queue: BuildQueue,
         patch: String?
     ) async throws -> [BuildOption] {
+        let parsed = try await analysis(for: champion, role: role, queue: queue, patch: patch)
+        let option = Self.buildOption(from: parsed, champion: champion, role: role, queue: queue)
+        if option == nil {
+            logger.info("OP.GG has no build for \(champion.key, privacy: .public) \(role.rawValue, privacy: .public)")
+        }
+        return option.map { [$0] } ?? []
+    }
+
+    public func insight(
+        for champion: ChampionRef,
+        role: Role,
+        queue: BuildQueue,
+        patch: String?
+    ) async throws -> ChampionInsight? {
+        let parsed = try await analysis(for: champion, role: role, queue: queue, patch: patch)
+        // Late options may repeat the "Then" alternatives (they are the same items one slot later).
+        let shown = Self.buildOption(from: parsed, champion: champion, role: role, queue: queue)?
+            .itemBlocks.filter { $0.title != "Then" }.flatMap(\.itemIds) ?? []
+        return ChampionInsight.parse(parsed, excludingItems: Set(shown))
+    }
+
+    /// One `lol_get_champion_analysis` answer per champion, lane, queue and patch. Concurrent callers
+    /// (builds and insight) share the request; only an answer that parses is cached – an error text
+    /// would otherwise stick for hours.
+    private func analysis(
+        for champion: ChampionRef,
+        role: Role,
+        queue: BuildQueue,
+        patch: String?
+    ) async throws -> NotationValue {
         let position = queue.usesRoles ? role.opggPosition : Role.middle.opggPosition
-        let cacheKey = "\(champion.key)-\(queue.rawValue)-\(position)-\(patch ?? "latest")"
-        let parsed: NotationValue
+        // v2: with insight fields (tier rank, skill priority, combos, counters, late items).
+        let cacheKey = "\(champion.key)-\(queue.rawValue)-\(position)-\(patch ?? "latest")-v2"
         if let cached = await cache.value(for: cacheKey), let value = try? OPGGNotation.parse(cached) {
-            parsed = value
-        } else {
+            return value
+        }
+        let text = try await cache.fetchOnce(for: cacheKey) { [client] in
             let text = try await client.callTool("lol_get_champion_analysis", arguments: [
                 "game_mode": .string(queue.opggGameMode),
                 "champion": .string(champion.key.uppercased()),
                 "position": .string(position),
                 "desired_output_fields": .strings(Self.fields)
             ])
-            // Only an answer that parses is cached – an error text would otherwise stick for hours.
-            parsed = try OPGGNotation.parse(text)
-            await cache.store(text, for: cacheKey)
+            _ = try OPGGNotation.parse(text)
+            return text
         }
-        let option = Self.buildOption(from: parsed, champion: champion, role: role, queue: queue)
-        if option == nil {
-            logger.info("OP.GG has no build for \(champion.key, privacy: .public) \(role.rawValue, privacy: .public)")
-        }
-        return option.map { [$0] } ?? []
+        return try OPGGNotation.parse(text)
     }
 
     /// Maps `lol_get_champion_analysis` output to a build option. Nil when OP.GG has too little data.

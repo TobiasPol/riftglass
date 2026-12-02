@@ -118,6 +118,16 @@ private struct TeamCompCard: View {
             String(localized: "\(count) enemy assassins – defensive items are an option.")
         case .noAllyFrontline:
             String(localized: "Little frontline on your team – a sturdy pick or build is an option.")
+        case let .allyMostlyPhysical(share):
+            String(
+                localized: "Your team ~\(percent(share)) physical – magic damage would be harder to itemize against."
+            )
+        case let .allyMostlyMagic(share):
+            String(
+                localized: "Your team ~\(percent(share)) magic – physical damage would be harder to itemize against."
+            )
+        case let .manyEnemyFrontliners(count):
+            String(localized: "\(count) durable enemies – penetration or %-health damage is an option.")
         }
     }
 }
