@@ -118,7 +118,7 @@ struct OPGGAugmentTests {
 
     /// The request budget: once op.gg has answered – even with an error or an unusable page – it is
     /// not asked again for the champion until the cache lifetime is over.
-    @Test func answeredFailureIsNotRepeatedWithinTheCacheLifetime() async throws {
+    @Test func answeredFailureIsNotRepeatedWithinTheCacheLifetime() async {
         let clock = TestClock()
         let getter = FakeGetter(response: Data("<html>redesigned</html>".utf8))
         let directory = cacheDirectory()

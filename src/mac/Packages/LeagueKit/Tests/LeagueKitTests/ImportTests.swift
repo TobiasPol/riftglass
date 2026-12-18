@@ -47,7 +47,7 @@ struct RunePagePlannerTests {
             == .replace(ownPageId: 2, with: desired))
     }
 
-    @Test func skipsUndeletableOrTemporaryLookalikes() throws {
+    @Test func skipsUndeletableOrTemporaryLookalikes() {
         let pages = [
             RunePage(id: 7, name: "Riftglass preset", isDeletable: false),
             RunePage(id: 8, name: "Riftglass temp", isTemporary: true)

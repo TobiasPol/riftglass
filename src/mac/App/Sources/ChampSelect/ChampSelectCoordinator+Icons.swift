@@ -24,7 +24,9 @@ extension ChampSelectCoordinator {
     func prefetchChampionIcons(_ ids: [Int]) {
         guard let data = staticData else { return }
         icons
-            .prefetch(ids.compactMap { data.champion($0) }
-                .map { dataDragon.championIconURL($0, version: data.version) })
+            .prefetch(
+                ids.compactMap { data.champion($0) }
+                    .map { dataDragon.championIconURL($0, version: data.version) }
+            )
     }
 }
