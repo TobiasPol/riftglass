@@ -140,9 +140,11 @@ struct MatchupIconsRow: View {
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
                         .strokeBorder(tint, lineWidth: isEnemy ? 1.5 : 0)
                 )
-            Text(percent(1 - pick.winRate)).font(.system(size: 10, weight: isEnemy ? .semibold : .regular)
-                .monospacedDigit())
-                .foregroundStyle(isEnemy ? tint : Palette.secondaryText)
+            Text(percent(1 - pick.winRate)).font(
+                .system(size: 10, weight: isEnemy ? .semibold : .regular)
+                    .monospacedDigit()
+            )
+            .foregroundStyle(isEnemy ? tint : Palette.secondaryText)
         }
         .frame(width: 66, alignment: .leading)
         .help(help(pick, isEnemy: isEnemy))

@@ -129,8 +129,10 @@ private struct TeamSynergyCard: View {
                     Spacer()
                     Text("\(percent(duo.winRate)) together · \(duo.games.formatted()) games")
                         .font(.system(size: 11).monospacedDigit())
-                        .foregroundStyle(duo.winRate >= 0.52 ? Palette.positive : duo.winRate <= 0.48 ? Palette
-                            .negative : Palette.secondaryText)
+                        .foregroundStyle(
+                            duo.winRate >= 0.52 ? Palette.positive : duo.winRate <= 0.48 ? Palette
+                                .negative : Palette.secondaryText
+                        )
                 }
             }
         }

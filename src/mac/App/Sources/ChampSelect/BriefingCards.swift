@@ -45,8 +45,10 @@ private struct MatchupCard: View {
                 if let winRate = matchup?.winRate, let games = matchup?.games {
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(percent(winRate)).font(.system(size: 13, weight: .semibold).monospacedDigit())
-                            .foregroundStyle(winRate >= 0.52 ? Palette.positive : winRate <= 0.48 ? Palette
-                                .negative : Palette.text)
+                            .foregroundStyle(
+                                winRate >= 0.52 ? Palette.positive : winRate <= 0.48 ? Palette
+                                    .negative : Palette.text
+                            )
                         Text("\(games.formatted()) games").font(.system(size: 10))
                             .foregroundStyle(Palette.secondaryText)
                     }
@@ -149,8 +151,10 @@ private struct DamageBar: View {
         }
         .frame(height: 6)
         .clipShape(Capsule())
-        .help(physicalShare.map { String(localized: "\(percent($0)) physical · \(percent(1 - $0)) magic") }
-            ?? String(localized: "No data"))
+        .help(
+            physicalShare.map { String(localized: "\(percent($0)) physical · \(percent(1 - $0)) magic") }
+                ?? String(localized: "No data")
+        )
     }
 }
 
