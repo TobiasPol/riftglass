@@ -15,6 +15,8 @@ struct DraftAdvice {
     /// Opponent the matchups refer to (likely lane opponent, or revealed).
     var opponent: LaneAssigner.Assignment?
     var key: String?
+    /// OP.GG's tier list got no answer; asked again by `retryFailed`.
+    var failed = false
 }
 
 struct TeamSynergy: Identifiable, Equatable {
@@ -109,10 +111,18 @@ extension ChampSelectCoordinator {
     }
 
     private func loadDraft(_ input: DraftInput, key: String) async {
-        guard let meta = await loadLaneMeta(), let data = staticData else {
-            // OP.GG or Data Dragon not there yet: forget the key, so the next session update retries.
+        let loadedMeta = await loadLaneMeta()
+        guard let data = staticData else {
+            // Data Dragon not there yet: forget the key, `prepare` updates the draft when it is.
             if draft.key == key {
                 draft.key = nil
+            }
+            return
+        }
+        guard let meta = loadedMeta else {
+            if draft.key == key {
+                draft.failed = true
+                scheduleRetry()
             }
             return
         }

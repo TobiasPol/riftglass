@@ -188,38 +188,6 @@ private struct MyGameRow: View {
     }
 }
 
-private struct ObjectivesBar: View {
-    let timers: [ObjectiveTimer]
-    let gameTime: Double
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Text("Objectives").font(.system(size: 10)).foregroundStyle(Palette.secondaryText)
-            ForEach(timers) { timer in
-                HStack(spacing: 4) {
-                    Circle().fill(color(for: timer.kind)).frame(width: 6, height: 6)
-                    Text(timer.label).font(.system(size: 10))
-                    Text(timer.formattedRemaining(at: gameTime))
-                        .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 3)
-                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-            }
-            Spacer(minLength: 0)
-        }
-    }
-
-    private func color(for kind: ObjectiveTimer.Kind) -> Color {
-        switch kind {
-        case .dragon: Palette.accent
-        case .elder: Palette.negative
-        case .baron: Color(red: 0.86, green: 0.62, blue: 0.98)
-        case .inhibitor: Palette.positive
-        }
-    }
-}
-
 /// Champion icon by Data Dragon key, from the shared icon cache.
 struct ChampionIcon: View {
     let key: String

@@ -65,7 +65,7 @@ public actor DataDragon {
         inFlight[version] = task
         defer { inFlight[version] = nil }
         let result = try await task.value
-        loaded[version] = result
+        loaded = [version: result] // one patch at a time; the app runs for weeks
         return result
     }
 

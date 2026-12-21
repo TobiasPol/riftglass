@@ -185,7 +185,8 @@ extension AppSettings {
     }
 
     func recordGame(_ summary: GameSummary) {
-        recentGames = Array(([summary] + recentGames).prefix(Self.maxRecentGames))
+        let earlier = recentGames.first.map(summary.continues) == true ? recentGames.dropFirst() : recentGames[...]
+        recentGames = Array(([summary] + earlier).prefix(Self.maxRecentGames))
     }
 
     func updateLatestGame(_ summary: GameSummary) {

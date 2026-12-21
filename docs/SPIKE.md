@@ -223,6 +223,25 @@ Skripte: `13-liveclient.sh`, `14-game-session.sh`, `15-recommendations.sh`, `08-
   entfernt (`LEE_SIN`, `WUKONG`, `DR_MUNDO`, `KOGMAW`, `NUNU_WILLUMP`, `JARVAN_IV`, `RENATA_GLASC`).
   Fixture: `leesin-jungle-mid-synergies.json`.
 - `lol_get_lane_matchup_guide` enthält das Duell auch für beliebige Paare → Head-to-Head der Pick-Optionen.
+- **Korrektur 2026-12-21:** auch `lol_get_lane_matchup_guide` lehnt Data-Dragon-Keys mehrteiliger Namen ab
+  („Invalid position or champion specified“). Geprüft: alle 12 betroffenen Champions (Aurelion Sol, Dr. Mundo,
+  Jarvan IV, Lee Sin, Master Yi, Miss Fortune, Wukong, Nunu, Renata, Tahm Kench, Twisted Fate, Xin Zhao) mit Key
+  → Fehler, mit der Schreibweise von oben → ok. Apostroph-Namen (`KOGMAW`, `KSANTE`, …) funktionieren
+  zusammengeschrieben; Vel'Koz blieb ungeprüft (HTTP 503). `ChampionRef.opggName` leitet die Schreibweise aus dem
+  Namen ab; das stimmt für alle 173 Champions in Data Dragon 16.24.1, `en_US` und `de_DE`.
+- OP.GG antwortet nach wenigen Anfragen in Folge zeitweise mit HTTP 503 → `ResponseCache` pausiert 30 s.
+
+### Items, die sich verwandeln (Data Dragon 16.24.1, 2026-12-21)
+- `specialRecipe` verweist auf das Ausgangs-Item: Muramana 3042 ← 3004, Seraph's 3040 ← 3003, Fimbulwinter
+  3121 ← 3119, Diadem of Songs 2530 ← 2526, Runic Compass 3866 ← 3865 …; ohne `from`, `gold.purchasable` = false.
+  Ausnahme: Prowler's Claw 446693 hat `specialRecipe`, ist aber kaufbar.
+- Verbesserte Boots (3168, 3170–3176) haben das Tier-2-Paar in `from`.
+- OP.GG nennt in Builds die verwandelte Form und die Tear einzeln: Ezreal ADC Core `[3070, 3078, 3042, 3161]`.
+
+### ARAM-Bank (nicht live bestätigt)
+- Alle Aufnahmen haben `benchChampions: []`. Die Form der Einträge (`{championId, isPriority}`) ist angenommen;
+  `ChampSelectBench` liest sie tolerant, eine andere Form blendet nur die Karte aus. Offen: Aufnahme aus einem
+  echten ARAM-Champ-Select.
 
 ### Live bestätigt (2026-11-16, Client, `18-mastery.sh`, außerhalb des Champ Selects)
 - `GET /lol-champion-mastery/v1/local-player/champion-mastery` → HTTP 200, Array mit einem Eintrag pro

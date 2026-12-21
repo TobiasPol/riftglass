@@ -94,6 +94,9 @@ final class InGameCoordinator {
             lastGame = summary
             settings.recordGame(summary)
         }
+        // First: hiding the augment list brings the skill pill back for a current snapshot, and after the
+        // game nothing would ever hide it again.
+        snapshot = nil
         pollTask?.cancel()
         pollTask = nil
         let client = liveClient
@@ -110,13 +113,13 @@ final class InGameCoordinator {
         resetSkills()
         resetAugments()
         isTabHeld = false
-        snapshot = nil
         logger.info("Game ended")
     }
 
     // MARK: - Snapshots
 
     private func handle(_ snapshot: LiveGameSnapshot) {
+        guard isRunning else { return } // already on its way when the game ended
         if self.snapshot == nil {
             let region = settings.effectiveRegion ?? "nil"
             logger.notice("""

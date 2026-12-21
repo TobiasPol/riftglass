@@ -7,9 +7,14 @@ public protocol ChampionInsightProvider: Sendable {
         -> ChampionInsight?
 }
 
+/// A provider that waits a moment after a failed request and can be told not to.
+public protocol RetryableProvider: Sendable {
+    func forgetFailures() async
+}
+
 /// Builds from OP.GG's public MCP server: one aggregated build per champion and role, with stats.
 /// The same answer carries the `ChampionInsight`, so both cost one request.
-public struct OPGGBuildProvider: BuildProvider, ChampionInsightProvider {
+public struct OPGGBuildProvider: BuildProvider, ChampionInsightProvider, RetryableProvider {
     static let fields = [
         "champion",
         "data.summary.average_stats.{play,win_rate,pick_rate,ban_rate,kda,tier,rank}",
@@ -77,20 +82,21 @@ public struct OPGGBuildProvider: BuildProvider, ChampionInsightProvider {
         let position = queue.usesRoles ? role.opggPosition : Role.middle.opggPosition
         // v2: with insight fields (tier rank, skill priority, combos, counters, late items).
         let cacheKey = "\(champion.key)-\(queue.rawValue)-\(position)-\(patch ?? "latest")-v2"
-        if let cached = await cache.value(for: cacheKey), let value = try? OPGGNotation.parse(cached) {
-            return value
-        }
-        let text = try await cache.fetchOnce(for: cacheKey) { [client] in
-            let text = try await client.callTool("lol_get_champion_analysis", arguments: [
+        return try await cache.load(cacheKey) { text in
+            try OPGGNotation.parse(text)
+        } fetch: { [client] in
+            try await client.callTool("lol_get_champion_analysis", arguments: [
                 "game_mode": .string(queue.opggGameMode),
                 "champion": .string(champion.key.uppercased()),
                 "position": .string(position),
                 "desired_output_fields": .strings(Self.fields)
             ])
-            _ = try OPGGNotation.parse(text)
-            return text
         }
-        return try OPGGNotation.parse(text)
+    }
+
+    /// Lets the next call ask OP.GG again right away (the player pressed "Try again").
+    public func forgetFailures() async {
+        await cache.forgetFailures()
     }
 
     /// Maps `lol_get_champion_analysis` output to a build option. Nil when OP.GG has too little data.

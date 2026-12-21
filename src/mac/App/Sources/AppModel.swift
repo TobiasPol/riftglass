@@ -41,6 +41,7 @@ final class AppModel {
 
     func start() {
         guard watchTask == nil else { return }
+        Task.detached(priority: .background) { CacheManager.prune() }
         let stream = watcher.processes()
         watchTask = Task { [weak self] in
             for await processes in stream {
@@ -111,16 +112,15 @@ final class AppModel {
     private func rememberRegion(_ client: LCUClient) {
         regionTask?.cancel()
         regionTask = Task { [weak self] in
-            for attempt in 0 ..< 3 {
+            // The client answers only after the login, which can take minutes.
+            for attempt in 0... {
                 guard !Task.isCancelled, let self, isLCUConnected else { return }
                 if let region = try? await client.region() {
                     guard !Task.isCancelled, isLCUConnected else { return }
                     settings.region = region
                     return
                 }
-                if attempt < 2 {
-                    try? await Task.sleep(for: .seconds(2))
-                }
+                try? await Task.sleep(for: .seconds(attempt < 3 ? 2 : 10))
             }
         }
     }

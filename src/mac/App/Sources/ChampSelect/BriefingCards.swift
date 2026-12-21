@@ -11,6 +11,7 @@ struct BriefingSection: View {
         Group {
             if coordinator.settings.draftOptionsEnabled {
                 DraftSection(coordinator: coordinator)
+                BenchCard(coordinator: coordinator)
             }
             if coordinator.settings.briefingEnabled {
                 if let opponent = briefing.opponent {

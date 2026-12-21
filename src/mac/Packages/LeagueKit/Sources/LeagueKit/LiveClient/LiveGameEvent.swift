@@ -52,6 +52,29 @@ public struct LiveGameEvent: Decodable, Equatable, Sendable {
     }
 }
 
+/// Which inhibitor fell. The name shown for it belongs to the app, which translates it.
+public struct Inhibitor: Hashable, Sendable {
+    public enum Team: Sendable { case blue, red }
+    public enum Lane: Sendable { case top, mid, bot }
+
+    public let team: Team
+    public let lane: Lane
+
+    public init(team: Team, lane: Lane) {
+        self.team = team
+        self.lane = lane
+    }
+
+    /// `Barracks_T2_C1` → red, mid. Nil for a name in another form.
+    init?(liveClientName raw: String) {
+        guard let team: Team = raw.contains("T1") ? .blue : raw.contains("T2") ? .red : nil,
+              let lane: Lane = raw.contains("_L") ? .top : raw.contains("_C") ? .mid : raw
+                  .contains("_R") ? .bot : nil
+        else { return nil }
+        self.init(team: team, lane: lane)
+    }
+}
+
 /// Respawn timer derived from objective events visible to all players in game.
 public struct ObjectiveTimer: Equatable, Identifiable, Sendable {
     public enum Kind: String, Equatable, Sendable {
@@ -63,13 +86,13 @@ public struct ObjectiveTimer: Equatable, Identifiable, Sendable {
 
     public let id: String
     public let kind: Kind
-    public let label: String
+    public let inhibitor: Inhibitor?
     public let respawnTime: Double
 
-    public init(id: String, kind: Kind, label: String, respawnTime: Double) {
+    public init(id: String, kind: Kind, inhibitor: Inhibitor? = nil, respawnTime: Double) {
         self.id = id
         self.kind = kind
-        self.label = label
+        self.inhibitor = inhibitor
         self.respawnTime = respawnTime
     }
 
@@ -108,7 +131,6 @@ public enum ObjectiveTimerTracker {
             return ObjectiveTimer(
                 id: "dragon",
                 kind: elderNext ? .elder : .dragon,
-                label: elderNext ? "Elder" : "Dragon",
                 respawnTime: event.eventTime + (elderNext ? 360 : 300)
             )
         }
@@ -130,7 +152,6 @@ public enum ObjectiveTimerTracker {
                 timers["baron"] = ObjectiveTimer(
                     id: "baron",
                     kind: .baron,
-                    label: "Baron",
                     respawnTime: event.eventTime + 360
                 )
             case "InhibKilled":
@@ -139,7 +160,7 @@ public enum ObjectiveTimerTracker {
                 timers[key] = ObjectiveTimer(
                     id: key,
                     kind: .inhibitor,
-                    label: inhibitorLabel(inhib),
+                    inhibitor: .init(liveClientName: inhib),
                     respawnTime: event.eventTime + 300
                 )
             case "InhibRespawned":
@@ -174,12 +195,5 @@ public enum ObjectiveTimerTracker {
             result[riotId] = team
         }
         return result
-    }
-
-    private static func inhibitorLabel(_ raw: String) -> String {
-        let side = raw.contains("T1") ? "Blue" : raw.contains("T2") ? "Red" : nil
-        let lane = raw.contains("_L") ? "Top" : raw.contains("_C") ? "Mid" : raw.contains("_R") ? "Bot" : nil
-        let parts = [side, lane].compactMap(\.self)
-        return parts.isEmpty ? "Inhibitor" : parts.joined(separator: " ") + " Inhib"
     }
 }

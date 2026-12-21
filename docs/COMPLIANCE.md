@@ -55,6 +55,9 @@ Diese Datei ist verbindlich; Features, die hier als verboten stehen, werden nich
   Ban-Hovers, gelockte Gegner – keine Gegner-Hovers, keine gegnerischen Bans vor der Aufdeckung. Die
   Meisterschaft ist eigene Daten aus der LCU und verlässt den Mac nicht. Die eigene Ban-Absicht bleibt in der
   Liste; nur Bans der Mitspieler werden ausgeblendet.
+- ARAM-Bank (abschaltbar über die Pick- und Ban-Optionen): OP.GG-Tier und ARAM-Siegquote des eigenen Champions
+  und **aller** Champions auf der Bank, die das ganze Team sieht. Statische Daten vor dem Spiel, mit „Optionen,
+  keine Empfehlung“; Riftglass tauscht nie selbst.
 - Champion-Statistik und Tipps im Champ Select (abschaltbar über das Matchup-Briefing): OP.GG-Statistiken nur
   des eigenen Champions (Tier, Raten, Skill-Max-Order, Combos, stärkste/schwächste Lane-Matchups, Late-Game-Items
   mit Winrate) – statische Daten vor dem Spiel, als Statistik formuliert, nie als Anweisung. Riots eigene Tipps

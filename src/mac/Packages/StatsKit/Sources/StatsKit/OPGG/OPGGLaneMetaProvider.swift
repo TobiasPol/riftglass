@@ -17,20 +17,17 @@ public struct OPGGLaneMetaProvider: Sendable {
 
     public func laneMeta() async throws -> LaneMeta {
         // v2: the full tier list; older cached answers only have lane shares.
-        let cacheKey = "lane-meta-v2"
-        if let cached = await cache.value(for: cacheKey), let value = try? OPGGNotation.parse(cached) {
-            return LaneMeta.parse(value)
+        try await cache.load("lane-meta-v2") { text in
+            // Without lanes it is not an answer – this one feeds every lane guess for hours.
+            let meta = try LaneMeta.parse(OPGGNotation.parse(text))
+            guard !meta.isEmpty else { throw OPGGError.emptyResponse }
+            return meta
+        } fetch: { [client] in
+            try await client.callTool("lol_list_lane_meta_champions", arguments: [
+                "position": .string("all"),
+                "desired_output_fields": .strings(Self.fields)
+            ])
         }
-        let text = try await client.callTool("lol_list_lane_meta_champions", arguments: [
-            "position": .string("all"),
-            "desired_output_fields": .strings(Self.fields)
-        ])
-        // Cached only when it parses and has lanes – this one answer feeds every lane guess for hours.
-        let meta = try LaneMeta.parse(OPGGNotation.parse(text))
-        if !meta.isEmpty {
-            await cache.store(text, for: cacheKey)
-        }
-        return meta
     }
 
     public func roleRates() async throws -> RoleRates {

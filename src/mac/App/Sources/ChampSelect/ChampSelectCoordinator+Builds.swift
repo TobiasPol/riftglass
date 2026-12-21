@@ -48,12 +48,15 @@ extension ChampSelectCoordinator {
 
     func loadBuilds(for championId: Int, session: ChampSelectSession?) async {
         isLoadingBuilds = true
-        await staticDataTask?.value
+        buildsFailed = false
+        if staticData?.champion(championId) == nil { // not loaded yet, or a champion of a newer patch
+            prepare(force: true)
+            await staticDataTask?.value
+        }
         guard championId == self.championId else { return }
         guard let champion = staticData?.champion(championId) else {
             logger.error("Unknown champion \(championId)")
-            isLoadingBuilds = false
-            return
+            return markBuildsFailed()
         }
         let key = champion.id, queue = effectiveQueue, chosenManualRole = manualRole
         loadAugments(championId: championId, queue: queue)
@@ -74,11 +77,21 @@ extension ChampSelectCoordinator {
         guard championId == self.championId, Role(lcuPosition: assigned) == assignedRole,
               chosenManualRole == manualRole, Self.buildKey(queue) == Self.buildKey(effectiveQueue)
         else { return }
-        applyLoadedBuilds(loaded, championKey: key, role: role)
-        // Empty means OP.GG failed or has nothing – asking again for the insight would not help.
-        if !loaded.isEmpty {
+        applyLoadedBuilds(loaded ?? [], championKey: key, role: role)
+        // Empty means OP.GG has nothing – asking again for the insight would not help.
+        if loaded?.isEmpty == false {
             loadInsight(champion: ref, role: role, queue: queue)
         }
+        if loaded == nil {
+            markBuildsFailed()
+        }
+    }
+
+    /// No answer from OP.GG or Data Dragon: says so in the panel and tries again in a moment.
+    private func markBuildsFailed() {
+        isLoadingBuilds = false
+        buildsFailed = true
+        scheduleRetry()
     }
 
     private func resolvedLoadRole(

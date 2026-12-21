@@ -38,6 +38,37 @@ struct InGameAnalysisTests {
         #expect(InGameAnalysis.nextItem(owned: core, plan: coreOnly) == nil)
     }
 
+    /// OP.GG's Ezreal core (2026-12-21) with the recipes of Data Dragon 16.24.1: Tear, Trinity Force,
+    /// Muramana, Serylda's Grudge – and Lucidity Boots.
+    private let ezreal = ItemPlan(
+        required: [3070, 3078, 3042, 3161, 3158],
+        recipes: [3004: [3070, 3133, 1036], 3042: [3004], 3158: [1001, 2022], 3171: [3158]],
+        evolutions: [3042: 3004]
+    )
+
+    /// The bug: Muramana was never "owned" as Manamune, so the plan stayed incomplete and "Next" named an
+    /// item the shop does not sell.
+    @Test func planNamesTheItemThatCanBeBought() throws {
+        #expect(ezreal.required == [3070, 3078, 3004, 3161, 3158])
+        let owned = try items([3070, 3078])
+        #expect(InGameAnalysis.nextItem(owned: owned, plan: ezreal) == 3004)
+    }
+
+    @Test func manamuneCountsBeforeAndAfterItTransforms() throws {
+        for stage in [3004, 3042] {
+            let owned = try items([stage, 3078])
+            // Tear (used up), Trinity Force, Manamune.
+            #expect(InGameAnalysis.buildProgress(owned: owned, plan: ezreal).done == 3)
+            #expect(InGameAnalysis.nextItem(owned: owned, plan: ezreal) == 3161)
+        }
+        #expect(try InGameAnalysis.buildProgress(owned: items([3070]), plan: ezreal).done == 1)
+    }
+
+    @Test func upgradedBootsStillCount() throws {
+        #expect(try InGameAnalysis.buildProgress(owned: items([3171]), plan: ezreal).done == 1)
+        #expect(try InGameAnalysis.buildProgress(owned: items([1001]), plan: ezreal).done == 0)
+    }
+
     @Test func ownPlayerIsMatchedByFullRiotIdBeforeTheGameName() throws {
         func player(_ champion: String, tag: String) -> String {
             #"{"championName":"\#(champion)","riotId":"Same#\#(tag)","riotIdGameName":"Same","#

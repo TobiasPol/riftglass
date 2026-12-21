@@ -7,11 +7,36 @@ public struct ItemPlan: Equatable, Sendable {
     public let required: [Int]
     /// Options for one further slot; owning any of them fills it. Never overlaps `required`.
     public let alternatives: [Int]
+    /// Item → components, so an item used up in a later one still counts as bought.
+    private let recipes: [Int: [Int]]
 
-    public init(required: [Int], alternatives: [Int] = []) {
+    /// - Parameters:
+    ///   - recipes: item → components, including the item another one develops from.
+    ///   - evolutions: items that cannot be bought (Muramana) → what to buy instead (Manamune). OP.GG
+    ///     lists the developed form in its builds.
+    public init(
+        required: [Int],
+        alternatives: [Int] = [],
+        recipes: [Int: [Int]] = [:],
+        evolutions: [Int: Int] = [:]
+    ) {
         var seen = Set<Int>()
-        self.required = required.filter { seen.insert($0).inserted }
-        self.alternatives = alternatives.filter { seen.insert($0).inserted }
+        self.required = required.map { evolutions[$0] ?? $0 }.filter { seen.insert($0).inserted }
+        self.alternatives = alternatives.map { evolutions[$0] ?? $0 }.filter { seen.insert($0).inserted }
+        self.recipes = recipes
+    }
+
+    /// The items plus everything they were made from: Muramana also stands for Manamune and the Tear,
+    /// upgraded boots for the pair they were bought as.
+    func covered(by items: [LivePlayer.Item]) -> Set<Int> {
+        var covered = Set<Int>()
+        var open = items.map(\.itemID)
+        while let id = open.popLast() {
+            if covered.insert(id).inserted {
+                open += recipes[id] ?? []
+            }
+        }
+        return covered
     }
 
     public var isEmpty: Bool {
@@ -44,7 +69,7 @@ public enum InGameAnalysis {
     /// How much of the plan the player owns: every required item counts, the alternatives together
     /// count as one slot.
     public static func buildProgress(owned items: [LivePlayer.Item], plan: ItemPlan) -> (done: Int, total: Int) {
-        let owned = Set(items.map(\.itemID))
+        let owned = plan.covered(by: items)
         let hasAlternative = plan.alternatives.contains(where: owned.contains)
         return (
             plan.required.filter(owned.contains).count + (hasAlternative ? 1 : 0),
@@ -55,7 +80,7 @@ public enum InGameAnalysis {
     /// Next item to buy: the first missing required one, then the first alternative unless one of
     /// them is already owned. Nil when the plan is complete.
     public static func nextItem(owned items: [LivePlayer.Item], plan: ItemPlan) -> Int? {
-        let owned = Set(items.map(\.itemID))
+        let owned = plan.covered(by: items)
         if let missing = plan.required.first(where: { !owned.contains($0) }) {
             return missing
         }

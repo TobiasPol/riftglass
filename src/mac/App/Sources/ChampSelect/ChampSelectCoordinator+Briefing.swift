@@ -17,6 +17,8 @@ struct ChampSelectBriefing {
 
     var teamsKey: String?
     var matchupKey: String?
+    /// The lanes or the matchup got no answer; asked again by `retryFailed`.
+    var failed = false
 }
 
 /// OP.GG sources of the briefing.
@@ -38,6 +40,7 @@ extension ChampSelectCoordinator {
     /// answers are discarded and turning it on again starts fresh.
     func updateBriefing() {
         updateDraft()
+        updateBench()
         guard settings.briefingEnabled else {
             if briefing.teamsKey != nil {
                 briefing = ChampSelectBriefing()
@@ -73,10 +76,14 @@ extension ChampSelectCoordinator {
     }
 
     private func assignLanes(_ enemies: [ChampSelectSession.EnemyPick], key: String) async {
-        let rates = await loadRoleRates()
+        let meta = await loadLaneMeta()
         // Opted out while waiting (the key was reset) or a newer session took over.
         guard settings.briefingEnabled, key == briefing.teamsKey else { return }
-        briefing.lanes = enemyLanes(enemies, rates: rates)
+        if meta == nil {
+            briefing.failed = true
+            scheduleRetry()
+        }
+        briefing.lanes = enemyLanes(enemies, rates: meta?.roleRates ?? RoleRates(rates: [:]))
         briefing.opponent = briefingRole.flatMap { briefing.lanes[$0] }
         loadMatchup()
     }
@@ -96,10 +103,14 @@ extension ChampSelectCoordinator {
         await loadLaneMeta()?.roleRates ?? RoleRates(rates: [:])
     }
 
-    /// OP.GG's tier list. Concurrent callers share one request; a failure clears it, so the next
-    /// update retries, and keeps an older list.
+    /// The disk cache decides when OP.GG is asked again (6 h); this only saves parsing. Short, because
+    /// the provider may have answered with an expired list while OP.GG was unreachable.
+    static let laneMetaLifetime: TimeInterval = 600
+
+    /// OP.GG's tier list. Concurrent callers share one request; a failure keeps an older list.
     func loadLaneMeta() async -> LaneMeta? {
-        if let laneMeta, let loadedAt = laneMetaLoadedAt, Date().timeIntervalSince(loadedAt) < 6 * 3600 {
+        if let laneMeta, let loadedAt = laneMetaLoadedAt,
+           Date().timeIntervalSince(loadedAt) < Self.laneMetaLifetime {
             return laneMeta
         }
         let task = laneMetaTask ?? Task { [briefingSources, logger] () -> LaneMeta? in
@@ -124,7 +135,7 @@ extension ChampSelectCoordinator {
 
     func championRef(_ id: Int?) -> ChampionRef? {
         guard let id, let champion = staticData?.champion(id) else { return nil }
-        return ChampionRef(id: id, key: champion.id)
+        return ChampionRef(id: id, key: champion.id, name: champion.name)
     }
 
     /// Matchup of the locked or hovered own champion against the lane opponent.
@@ -156,6 +167,9 @@ extension ChampSelectCoordinator {
                 }
             } catch {
                 logger.notice("OP.GG matchup unavailable: \(String(describing: error), privacy: .public)")
+                guard key == briefing.matchupKey else { return }
+                briefing.failed = true
+                scheduleRetry()
             }
         }
     }

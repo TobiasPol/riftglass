@@ -126,5 +126,33 @@ struct DataDragonTests {
             styles: []
         )
         #expect(staticData.itemRecipes == [3118: [3802, 3108]])
+        #expect(staticData.itemEvolutions.isEmpty)
+    }
+
+    /// Shapes from Data Dragon 16.24.1: Muramana only has `specialRecipe`; Prowler's Claw has one too but
+    /// is sold in the shop.
+    @Test func itemsThatDevelopKnowTheirOrigin() throws {
+        let json = """
+        {"data": {
+          "3004": {"name": "Manamune", "image": {"full": "3004.png"}, "from": ["3070", "3133", "1036"],
+                   "gold": {"total": 2900, "purchasable": true}},
+          "3042": {"name": "Muramana", "image": {"full": "3042.png"}, "specialRecipe": 3004,
+                   "gold": {"total": 2900, "purchasable": false}},
+          "3866": {"name": "Runic Compass", "image": {"full": "3866.png"}, "specialRecipe": 3865,
+                   "gold": {"total": 400, "purchasable": false}},
+          "3867": {"name": "Bounty of Worlds", "image": {"full": "3867.png"}, "specialRecipe": 3866,
+                   "gold": {"total": 400, "purchasable": false}},
+          "3171": {"name": "Crimson Lucidity", "image": {"full": "3171.png"}, "from": ["3158"],
+                   "gold": {"total": 900, "purchasable": true}},
+          "446693": {"name": "Prowler's Claw", "image": {"full": "446693.png"}, "specialRecipe": 220007,
+                     "gold": {"total": 1000, "purchasable": true}}
+        }}
+        """
+        let container = try JSONDecoder().decode(DataContainer<Item>.self, from: Data(json.utf8))
+        let data = StaticDataBuilder.build(version: "1", champions: [], spells: [], items: container.data, styles: [])
+        #expect(data.itemEvolutions == [3042: 3004, 3866: 3865, 3867: 3865])
+        #expect(data.itemRecipes == [
+            3004: [3070, 3133, 1036], 3042: [3004], 3171: [3158], 3866: [3865], 3867: [3866]
+        ])
     }
 }

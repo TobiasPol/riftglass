@@ -85,6 +85,39 @@ struct GameSummaryTests {
         #expect(settings.recentGames.last?.championName == "Champ3")
     }
 
+    private func game(_ champion: String, ended: Date, minutes: Int, won: Bool? = nil) -> GameSummary {
+        GameSummary(
+            playedAt: ended, championName: champion, kills: 4, deaths: 2, assists: 6, csPerMinute: 6,
+            minutes: minutes, buildDone: 0, buildTotal: 0, won: won
+        )
+    }
+
+    /// Crash at minute 12, reconnect, end at minute 30: one game, not two.
+    @MainActor
+    @Test func reconnectReplacesTheEarlierSummary() throws {
+        let suite = "de.polleydigital.riftglass.tests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(defaults: defaults)
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        settings.recordGame(game("Ahri", ended: start + 12 * 60 + 40, minutes: 12))
+        settings.recordGame(game("Ahri", ended: start + 30 * 60 + 5, minutes: 30))
+        #expect(settings.recentGames.map(\.minutes) == [30])
+        // The next game with the same champion is a new one, and so is one after a finished game.
+        settings.recordGame(game("Ahri", ended: start + 70 * 60, minutes: 25))
+        #expect(settings.recentGames.count == 2)
+        let finished = game("Zed", ended: start, minutes: 10, won: true)
+        #expect(!game("Zed", ended: start + 60, minutes: 11).continues(finished))
+    }
+
+    @Test func recentFormAveragesOnlyKnownValues() throws {
+        let now = Date()
+        #expect(RecentForm(games: [game("Ahri", ended: now, minutes: 20)]) == nil)
+        let games = (0 ..< 3).map { game("Ahri", ended: now - Double($0) * 3600, minutes: 20) }
+        let form = try #require(RecentForm(games: games))
+        #expect(form.kda == 5 && form.csPerMinute == 6 && form.killParticipation == nil && form.games == 3)
+    }
+
     @MainActor
     @Test func applyEndOfGameStatsDeduplicatesByGameIdAcrossRestarts() throws {
         let suite = "de.polleydigital.riftglass.tests.\(UUID().uuidString)"

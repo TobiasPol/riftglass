@@ -89,14 +89,18 @@ public actor AugmentCatalog {
     static func parse(_ data: Data) throws -> [Int: AugmentInfo] {
         let raw = try JSONDecoder().decode([RawAugment].self, from: data)
         let infos = raw.compactMap { entry -> AugmentInfo? in
-            guard let rarity = AugmentRarity(communityDragon: entry.rarity), !entry.nameTRA.isEmpty else { return nil }
+            guard let id = entry.id, let name = entry.nameTRA, !name.isEmpty,
+                  let rarity = entry.rarity.flatMap(AugmentRarity.init(communityDragon:))
+            else { return nil }
             return AugmentInfo(
-                id: entry.id,
-                name: entry.nameTRA,
+                id: id,
+                name: name,
                 rarity: rarity,
                 iconURL: entry.augmentSmallIconPath.flatMap(iconURL(forGamePath:))
             )
         }
+        // Never let a file in another shape replace a usable copy.
+        guard !infos.isEmpty else { throw URLError(.cannotParseResponse) }
         return Dictionary(infos.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
@@ -134,9 +138,10 @@ public actor AugmentCatalog {
     }
 }
 
+/// All optional: one incomplete entry must not drop every augment.
 private struct RawAugment: Decodable {
-    let id: Int
-    let nameTRA: String
+    let id: Int?
+    let nameTRA: String?
     let augmentSmallIconPath: String?
-    let rarity: String
+    let rarity: String?
 }

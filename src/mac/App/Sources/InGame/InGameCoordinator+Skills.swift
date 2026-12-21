@@ -96,7 +96,7 @@ extension InGameCoordinator {
     /// custom games) the champion's main lane on OP.GG decides, as in champ select.
     private func loadSkillOrder(for me: LivePlayer, queue: GameQueue) {
         let data = champSelect.staticData?.champion(key: me.championKey)
-        let champion = ChampionRef(id: data.flatMap { Int($0.key) } ?? 0, key: me.championKey)
+        let champion = ChampionRef(id: data.flatMap { Int($0.key) } ?? 0, key: me.championKey, name: data?.name)
         let name = data?.name ?? me.championName
         let needsRates = queue.mode.hasLanes && Role(lcuPosition: me.position) == nil
         skillOrderTask = Task { [weak self, champSelect] in
@@ -129,7 +129,13 @@ extension InGameCoordinator {
               build.championKey?.caseInsensitiveCompare(player.championKey) == .orderedSame,
               build.queue != nil, build.queue == buildQueue
         else { return nil }
-        let plan = ItemPlan(required: build.requiredItemIds, alternatives: build.alternativeItemIds)
+        let data = champSelect.staticData
+        let plan = ItemPlan(
+            required: build.requiredItemIds,
+            alternatives: build.alternativeItemIds,
+            recipes: data?.itemRecipes ?? [:],
+            evolutions: data?.itemEvolutions ?? [:]
+        )
         return plan.isEmpty ? nil : plan
     }
 }

@@ -101,6 +101,9 @@ struct MenuBarContent: View {
                     Text("\(wins)W – \(losses)L").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
             }
+            if let form = RecentForm(games: games) {
+                recentForm(form)
+            }
             ForEach(games.dropFirst().prefix(4)) { game in
                 HStack(spacing: 8) {
                     Text(game.championName).lineLimit(1)
@@ -116,6 +119,21 @@ struct MenuBarContent: View {
                 .font(.caption)
             }
         }
+    }
+
+    private func recentForm(_ form: RecentForm) -> some View {
+        HStack(spacing: 10) {
+            Text("Ø KDA \(form.kda.formatted(.number.precision(.fractionLength(1))))")
+            if let cs = form.csPerMinute {
+                Text("Ø \(cs.formatted(.number.precision(.fractionLength(1)))) CS/min")
+            }
+            if let participation = form.killParticipation {
+                Text("Ø KP \(participation.formatted(.percent.precision(.fractionLength(0))))")
+            }
+        }
+        .font(.caption.monospacedDigit())
+        .foregroundStyle(.secondary)
+        .help("Average of your last \(form.games) games")
     }
 
     private var statusText: String {

@@ -18,6 +18,7 @@ client: `docs/SPIKE.md` – trust SPIKE.md over community docs.
 ## Commands
 - `scripts/build.sh` — generate Xcode project + build app (signed; add `CODE_SIGNING_ALLOWED=NO` unsigned)
 - `scripts/test.sh` — `swift test` for all packages
+- `scripts/test-app.sh` — unit tests of the app target (`App/Tests`, unsigned)
 - `scripts/lint.sh` — SwiftFormat check + SwiftLint strict (`--fix` to format)
 - `scripts/check-l10n.sh` — after a build: every extracted UI string has a German translation
 - `scripts/release.sh <version>` — Developer ID build, notarize, DMG, appcast (see docs/RELEASING.md)

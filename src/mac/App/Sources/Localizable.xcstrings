@@ -277,6 +277,16 @@
         }
       }
     },
+    "ARAM win rates over all players – options, not a recommendation.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ARAM-Siegquoten über alle Spieler – Optionen, keine Empfehlung."
+          }
+        }
+      }
+    },
     "ARAM: Mayhem – augment list at every augment choice": {
       "localizations": {
         "de": {
@@ -457,6 +467,16 @@
         }
       }
     },
+    "Average of your last %lld games": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durchschnitt deiner letzten %lld Spiele"
+          }
+        }
+      }
+    },
     "Ban options": {
       "localizations": {
         "de": {
@@ -473,6 +493,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Banrate"
+          }
+        }
+      }
+    },
+    "Baron": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baron"
           }
         }
       }
@@ -503,6 +533,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blau"
+          }
+        }
+      }
+    },
+    "Blue Bot Inhib": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhib Blau Bot"
+          }
+        }
+      }
+    },
+    "Blue Mid Inhib": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhib Blau Mid"
+          }
+        }
+      }
+    },
+    "Blue Top Inhib": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhib Blau Top"
           }
         }
       }
@@ -771,6 +831,26 @@
         }
       }
     },
+    "Dragon": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drache"
+          }
+        }
+      }
+    },
+    "Elder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahnendrache"
+          }
+        }
+      }
+    },
     "Enemy": {
       "localizations": {
         "de": {
@@ -937,6 +1017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hotkeys im Spiel (Tab, ⌥A)"
+          }
+        }
+      }
+    },
+    "Inhibitor": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhibitor"
           }
         }
       }
@@ -1291,12 +1381,12 @@
         }
       }
     },
-    "No builds available – OP.GG is unreachable or has no data for this champion.": {
+    "No builds available – OP.GG has no data for this champion here.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keine Builds verfügbar – OP.GG ist nicht erreichbar oder hat keine Daten für diesen Champion."
+            "value": "Keine Builds verfügbar – OP.GG hat hier keine Daten zu diesem Champion."
           }
         }
       }
@@ -1353,6 +1443,16 @@
     },
     "OP.GG": {
       "shouldTranslate": false
+    },
+    "OP.GG could not be reached. Riftglass tries again shortly.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OP.GG ist nicht erreichbar. Riftglass versucht es gleich noch einmal."
+          }
+        }
+      }
     },
     "OP.GG tier": {
       "localizations": {
@@ -1590,6 +1690,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rot"
+          }
+        }
+      }
+    },
+    "Red Bot Inhib": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhib Rot Bot"
+          }
+        }
+      }
+    },
+    "Red Mid Inhib": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhib Rot Mid"
+          }
+        }
+      }
+    },
+    "Red Top Inhib": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhib Rot Top"
           }
         }
       }
@@ -1978,6 +2108,16 @@
         }
       }
     },
+    "Try again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
+          }
+        }
+      }
+    },
     "Unknown": {
       "localizations": {
         "de": {
@@ -2084,6 +2224,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Champion (%@ Meisterschaft)"
+          }
+        }
+      }
+    },
+    "Your champion and the bench": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Champion und die Bank"
           }
         }
       }
@@ -2214,6 +2364,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "du"
+          }
+        }
+      }
+    },
+    "Ø %@ CS/min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ø %@ CS/min"
+          }
+        }
+      }
+    },
+    "Ø KDA %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ø KDA %@"
+          }
+        }
+      }
+    },
+    "Ø KP %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ø KP %@"
           }
         }
       }

@@ -24,36 +24,45 @@ struct EngineRegressionTests {
         #"{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"Too many requests"}]}}"#.utf8
     )
 
-    private func cache() -> ResponseCache {
-        ResponseCache(name: "t", directory: FileManager.default.temporaryDirectory.appending(path: "rg-\(UUID())"))
+    private func cache(_ clock: TestClock) -> ResponseCache {
+        ResponseCache(
+            name: "t",
+            directory: FileManager.default.temporaryDirectory.appending(path: "rg-\(UUID())"),
+            now: { clock.date }
+        )
     }
 
     @Test func unusableBuildAnswerIsNotCached() async throws {
+        let clock = TestClock()
         let poster = try SequencePoster([notice, Fixture.data("opgg/ahri-mid.json")])
-        let provider = OPGGBuildProvider(client: OPGGClient(poster: poster), cache: cache())
+        let provider = OPGGBuildProvider(client: OPGGClient(poster: poster), cache: cache(clock))
         await #expect(throws: (any Error).self) {
             try await provider.builds(for: ahri, role: .middle, queue: .ranked, patch: "1")
         }
-        // The next call asks OP.GG again instead of re-reading the notice for six hours.
+        clock.date += ResponseCache.failureRetryInterval
+        // After the pause the next call asks OP.GG again instead of re-reading the notice for six hours.
         #expect(try await provider.builds(for: ahri, role: .middle, queue: .ranked, patch: "1").count == 1)
         #expect(try await provider.builds(for: ahri, role: .middle, queue: .ranked, patch: "1").count == 1)
         #expect(await poster.calls == 2)
     }
 
     @Test func unusableLaneMetaAndCounterAnswersAreNotCached() async throws {
+        let clock = TestClock()
         let lanePoster = try SequencePoster([notice, Fixture.data("opgg/lane-meta.json")])
-        let lanes = OPGGLaneMetaProvider(client: OPGGClient(poster: lanePoster), cache: cache())
+        let lanes = OPGGLaneMetaProvider(client: OPGGClient(poster: lanePoster), cache: cache(clock))
         await #expect(throws: (any Error).self) { try await lanes.roleRates() }
+        clock.date += ResponseCache.failureRetryInterval
         #expect(try await lanes.roleRates().mainRole(of: "Zed") == .middle)
         _ = try await lanes.roleRates()
         #expect(await lanePoster.calls == 2)
 
         let counterPoster = try SequencePoster([notice, Fixture.data("opgg/zed-mid-counters.json")])
-        let counters = OPGGCounterProvider(client: OPGGClient(poster: counterPoster), cache: cache())
+        let counters = OPGGCounterProvider(client: OPGGClient(poster: counterPoster), cache: cache(clock))
         let zed = ChampionRef(id: 238, key: "Zed")
         await #expect(throws: (any Error).self) {
             try await counters.counters(against: zed, role: .middle, queue: .ranked)
         }
+        clock.date += ResponseCache.failureRetryInterval
         #expect(try await counters.counters(against: zed, role: .middle, queue: .ranked).count == 3)
         #expect(await counterPoster.calls == 2)
     }

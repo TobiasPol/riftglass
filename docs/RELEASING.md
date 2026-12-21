@@ -11,7 +11,7 @@
    (`generate_keys -x <file>`), otherwise existing installs can no longer be updated.
 
 ## Each release
-1. Update `CHANGELOG.md`, make sure `scripts/test.sh` and `scripts/lint.sh` pass.
+1. Update `CHANGELOG.md`, make sure `scripts/test.sh`, `scripts/test-app.sh` and `scripts/lint.sh` pass.
 2. `scripts/release.sh <version>` → signed, notarized, stapled `build/release/updates/Riftglass-<version>.dmg`
    and a regenerated `appcast.xml` (signed with the EdDSA key).
 3. Commit `appcast.xml` and `CHANGELOG.md`, tag `v<version>`, push.

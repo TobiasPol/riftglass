@@ -38,14 +38,17 @@ enum OPGGAugmentPage {
 
     /// The first JSON array of objects that decodes as augments (ID, tier and popularity present).
     /// Other `[{"id":…}]` arrays of the page (champions, items) lack those fields and are skipped.
+    /// Single odd entries are left out; an array that is mostly odd has another shape.
     static func augmentEntries(in payload: Data) -> [Entry]? {
         let opening = Data(#"[{"id":"#.utf8)
         var cursor = payload.startIndex
         while let start = payload.range(of: opening, in: cursor ..< payload.endIndex) {
             if let end = endOfArray(in: payload, from: start.lowerBound),
-               let entries = try? JSONDecoder().decode([Entry].self, from: payload[start.lowerBound ..< end]),
-               !entries.isEmpty {
-                return entries
+               let decoded = try? JSONDecoder().decode([Lossy<Entry>].self, from: payload[start.lowerBound ..< end]) {
+                let entries = decoded.compactMap(\.value)
+                if !entries.isEmpty, entries.count * 2 > decoded.count {
+                    return entries
+                }
             }
             cursor = start.upperBound
         }
@@ -81,6 +84,15 @@ enum OPGGAugmentPage {
             }
         }
         return nil
+    }
+
+    /// An array element that may be unusable without failing the whole array.
+    private struct Lossy<Value: Decodable>: Decodable {
+        let value: Value?
+
+        init(from decoder: Decoder) {
+            value = try? Value(from: decoder)
+        }
     }
 
     /// One element of the page's augment array. `name` and `rarity` are `null` for augments OP.GG

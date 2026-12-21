@@ -82,7 +82,11 @@ struct ChampSelectView: View {
             if let board = coordinator.augmentBoard, !board.isEmpty {
                 AugmentsCard(board: board, icons: coordinator.icons)
             }
-            if coordinator.displayedBuilds.isEmpty {
+            if coordinator.buildsFailed {
+                placeholder(String(localized: "OP.GG could not be reached. Riftglass tries again shortly."))
+                Button("Try again") { coordinator.retryBuilds() }
+                    .controlSize(.small)
+            } else if coordinator.displayedBuilds.isEmpty {
                 placeholder(Self.emptyText(for: coordinator.mode))
             }
             ForEach(coordinator.displayedBuilds) { build in
@@ -100,7 +104,7 @@ struct ChampSelectView: View {
         case .leagueClassic:
             String(localized: "League Classic uses old runes, masteries and items – Riftglass imports nothing here.")
         default:
-            String(localized: "No builds available – OP.GG is unreachable or has no data for this champion.")
+            String(localized: "No builds available – OP.GG has no data for this champion here.")
         }
     }
 

@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+- **ARAM: your champion and the bench.** Champ select lists OP.GG's ARAM tier and win rate for your champion and
+  everything on the bench. Swapping to a bench champion shows its build at once. Part of the pick & ban options.
+- **Recent form in the menu bar**: average KDA, CS/min and kill participation of your last games.
+- **Matchups for champions with several words in their name – fixed.** The matchup card, matchup build and
+  head-to-head never loaded for Lee Sin, Miss Fortune, Wukong, Master Yi, Twisted Fate and seven others,
+  neither as your pick nor as the opponent.
+- **Build progress understands transformed and upgraded items.** Muramana, Seraph's Embrace, Fimbulwinter and
+  Diadem of Songs count as the item you bought, a used-up Tear and upgraded boots stay done, and "Next" only
+  names items the shop sells.
+- **Failed loads recover by themselves.** When OP.GG or Data Dragon does not answer, Riftglass says so, retries
+  every half minute and offers "Try again"; before, the panel stayed empty until you changed champion. Answers up to
+  two weeks old bridge an outage, and an outage no longer causes a request on every champ-select update.
+- **New patches without a restart.** The app now notices a new patch while it keeps running; new champions
+  showed up as unknown before.
+- The skill hint can no longer stay on screen after an ARAM: Mayhem game ends with the augment list open.
+- Reconnecting after a crash no longer records the same game twice, and the region is found when the login
+  takes longer.
+- Objective timers are translated; one incomplete augment entry no longer hides the whole list; caches of old
+  patches are cleaned up.
+
 ## 0.9.0
 - **Champ select: champion stats card.** Next to the builds, your champion's OP.GG tier with its rank in the
   lane and the trend since the last patch, win/pick/ban rate, KDA, damage type, difficulty, the ability max

@@ -66,6 +66,16 @@ werden gegen die Basis-Siegquoten beider Champions normalisiert und nach Stichpr
 (`n/(n+1000)`). Danach liefert der Lane-Matchup-Guide das echte Duell für die fünf besten Optionen.
 `ChampionDirectory` ordnet OP.GGs englische Namen den LCU-IDs zu (Data-Dragon-Namen sind lokalisiert).
 
+ARAM-Bank (`ChampSelectCoordinator+Bench`): eigener Champion + `benchChampionIds` → nacheinander dieselbe Anfrage
+wie der Build (gemeinsamer Cache, daher ist der Build nach einem Tausch sofort da); nach einem Fehler keine weitere.
+
+Fehler und Wiederholung: `ResponseCache.load` ist der gemeinsame Weg aller MCP-Quellen zu OP.GG – frischer Cache,
+sonst Anfrage, bei einem Fehler 30 s Pause pro Schlüssel und so lange eine bis zu 14 Tage alte Antwort. Session-Updates
+lösen selbst keine Wiederholung aus; `ChampSelectCoordinator+Retry` fragt einmal nach der Pause alles Fehlende neu an,
+„Erneut versuchen“ überspringt die Pause für die Builds. Die Mayhem-Augment-Seite behält ihr eigenes Budget.
+`prepare()` vergleicht den Patch stündlich beim Verbinden, im Champ Select und beim Spielstart; `CacheManager.prune()`
+löscht beim App-Start alte Patches (behält zwei) und Cache-Dateien älter als 60 Tage.
+
 ## Module
 
 | Modul | Verantwortung | Nebenläufigkeit |

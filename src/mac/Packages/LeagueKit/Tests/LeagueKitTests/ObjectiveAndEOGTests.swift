@@ -23,13 +23,12 @@ struct ObjectiveAndEOGTests {
         #expect(at1350.map(\.id) == ["baron", "inhib-Barracks_T2_C1"])
         #expect(at1350[0].kind == .baron)
         #expect(at1350[0].formattedRemaining(at: 1350) == "3:30")
-        #expect(at1350[1].label == "Red Mid Inhib")
+        #expect(at1350[1].inhibitor == .init(team: .red, lane: .mid))
         #expect(at1350[1].formattedRemaining(at: 1350) == "4:10")
 
         let elderEvent = LiveGameEvent(eventID: 6, eventName: "DragonKill", eventTime: 1800, dragonType: "Elder")
         let elderTimers = ObjectiveTimerTracker.activeTimers(from: [elderEvent], at: 1900)
         #expect(elderTimers.first?.kind == .elder)
-        #expect(elderTimers.first?.label == "Elder")
         #expect(elderTimers.first?.remainingSeconds(at: 1900) == 260)
     }
 
@@ -67,7 +66,7 @@ struct ObjectiveAndEOGTests {
         #expect(afterThree.first?.kind == .dragon && afterThree.first?.remainingSeconds(at: 1400) == 250)
         // 4th ORDER drake claims Soul -> next spawn is Elder (360s).
         let afterSoul = ObjectiveTimerTracker.activeTimers(from: splitEvents, players: players, at: 1750)
-        #expect(afterSoul.first?.kind == .elder && afterSoul.first?.label == "Elder")
+        #expect(afterSoul.first?.kind == .elder)
         #expect(afterSoul.first?.remainingSeconds(at: 1750) == 310)
         // Fallback without players emits Elder on the 7th elemental drake.
         let anonymous = (1 ... 7).map { idx in

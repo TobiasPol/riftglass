@@ -57,6 +57,13 @@ struct AugmentCatalogTests {
         #expect(await fetcher.requests == 2)
     }
 
+    /// One entry without name or rarity must not drop every augment; a file without any is no answer.
+    @Test func incompleteEntriesAreLeftOut() throws {
+        let json = #"[{"id":1,"nameTRA":"A","rarity":"kGold"},{"id":2,"rarity":"kGold"},{"id":3,"nameTRA":"C"}]"#
+        #expect(try AugmentCatalog.parse(Data(json.utf8)).keys.sorted() == [1])
+        #expect(throws: URLError.self) { try AugmentCatalog.parse(Data(#"[{"id":1}]"#.utf8)) }
+    }
+
     @Test func inMemoryCopyRefreshesAfterExpiry() async throws {
         let fetcher = CatalogFetcher()
         let clock = Clock()

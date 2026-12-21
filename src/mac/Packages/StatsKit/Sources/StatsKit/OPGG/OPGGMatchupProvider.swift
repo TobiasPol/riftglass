@@ -68,33 +68,16 @@ public struct OPGGMatchupProvider: Sendable {
         queue: BuildQueue = .ranked
     ) async throws -> MatchupBrief {
         let cacheKey = "\(champion.key)-\(opponent.key)-\(role.opggPosition)-\(language)"
-        if let cached = await cache.value(for: cacheKey),
-           let brief = try? Self.brief(
-               from: Data(cached.utf8),
-               my: champion,
-               opponentId: opponent.id,
-               role: role,
-               queue: queue
-           ) {
-            return brief
-        }
-        let text = try await cache.fetchOnce(for: cacheKey) { [client, language] in
-            let text = try await client.callTool("lol_get_lane_matchup_guide", arguments: [
+        return try await cache.load(cacheKey) { text in
+            try Self.brief(from: Data(text.utf8), my: champion, opponentId: opponent.id, role: role, queue: queue)
+        } fetch: { [client, language] in
+            try await client.callTool("lol_get_lane_matchup_guide", arguments: [
                 "position": .string(role.opggPosition),
-                "my_champion": .string(champion.key.uppercased()),
-                "opponent_champion": .string(opponent.key.uppercased()),
+                "my_champion": .string(champion.opggName),
+                "opponent_champion": .string(opponent.opggName),
                 "lang": .string(language)
             ])
-            _ = try Self.brief(
-                from: Data(text.utf8),
-                my: champion,
-                opponentId: opponent.id,
-                role: role,
-                queue: queue
-            ) // cached only when it parses
-            return text
         }
-        return try Self.brief(from: Data(text.utf8), my: champion, opponentId: opponent.id, role: role, queue: queue)
     }
 
     static func brief(
