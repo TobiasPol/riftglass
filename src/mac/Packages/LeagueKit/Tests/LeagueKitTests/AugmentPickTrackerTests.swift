@@ -155,4 +155,28 @@ struct AugmentPickTrackerTests {
         #expect(tracker.update(level: 11, isDead: true, gameTime: 405)?.pick == 3)
         #expect(tracker.isListDue)
     }
+
+    /// Timings of the live game on 2026-12-21: respawns at 230 and 715, levels 7 and 15 at 244 and 726.
+    @Test(arguments: [(6, 225.0, 230.0, 244.0), (14, 683, 715, 726)])
+    func levelReachedLateAfterRespawnDoesNotFlash(level: Int, death: Double, respawn: Double, levelUp: Double) {
+        var tracker = AugmentPickTracker()
+        _ = tracker.update(level: level, isDead: false, gameTime: 100) // earlier choices are made
+        _ = tracker.update(level: level, isDead: true, gameTime: death)
+        _ = tracker.update(level: level, isDead: false, gameTime: respawn)
+        let prompt = tracker.update(level: level + 1, isDead: false, gameTime: levelUp)
+        #expect(prompt != nil && !tracker.isListDue)
+        #expect(tracker.update(level: level + 1, isDead: false, gameTime: respawn + 15) == nil)
+        // Not lost: the next death offers it.
+        #expect(tracker.update(level: level + 1, isDead: true, gameTime: levelUp + 70) == prompt)
+        #expect(tracker.isListDue)
+    }
+
+    @Test func levelReachedRightAfterRespawnIsListed() {
+        var tracker = AugmentPickTracker()
+        _ = tracker.update(level: 6, isDead: false, gameTime: 100)
+        _ = tracker.update(level: 6, isDead: true, gameTime: 200)
+        _ = tracker.update(level: 6, isDead: false, gameTime: 220)
+        #expect(tracker.update(level: 7, isDead: false, gameTime: 223)?.pick == 2)
+        #expect(tracker.isListDue)
+    }
 }

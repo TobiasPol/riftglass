@@ -132,10 +132,17 @@ extension InGameCoordinator {
         guard augmentPrompt != nil else { return cardClicks.stop() }
         let shownAt = ContinuousClock.now
         cardClicks.start { [weak self] point in
-            // A click in the first moment still belonged to the fight.
-            guard let self, shownAt.duration(to: .now) > .seconds(1), let screen = gameScreen(),
-                  AugmentLayout.isOnCards(point, screen: screen.frame)
-            else { return }
+            guard let self, let screen = gameScreen() else { return }
+            let age = shownAt.duration(to: .now)
+            // Brought back with ⌥A: the player is looking at the cards, so every click counts.
+            let isSettled = augmentOverride == .pinned || age > AugmentLayout.clickGrace
+            guard isSettled, AugmentLayout.isOnCards(point, screen: screen.frame) else {
+                // Debug level: shown while a log stream runs, never written to disk.
+                let position = AugmentLayout.cardPosition(of: point, screen: screen.frame)
+                let place = String(format: "x=%.2f y=%.2f", position.x, position.y), seconds = age.components.seconds
+                Self.augmentLog.debug("Click ignored \(place, privacy: .public) after \(seconds) s")
+                return
+            }
             augmentTracker.cardClicked()
             if augmentOverride == .pinned {
                 augmentOverride = .auto

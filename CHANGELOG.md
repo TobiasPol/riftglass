@@ -19,6 +19,8 @@
   planned build counts.
 - **Your own picks count.** After that, augments you took in recent Mayhem games come first, marked "2×". They
   come from the client's match history and stay on your Mac.
+- **No more flashing augment list** when you level up just as you leave the fountain; that choice comes up at your next
+  death. A click in the first three seconds, still meant for the fight, no longer hides the list.
 - **The augment list goes away sooner:** as soon as you click a card, at the latest after 25 seconds instead
   of staying for the whole death. With several choices waiting it stays for each of them; <kbd>⌥A</kbd> brings it back.
 - **Recent form in the menu bar**: average KDA, CS/min and kill participation of your last games.

@@ -34,9 +34,18 @@ struct AugmentLayout: Equatable {
     /// there: a missed pick leaves the list up a few seconds, a reroll taken for a pick removes it when
     /// it is needed most.
     static func isOnCards(_ point: CGPoint, screen: CGRect) -> Bool {
-        let fromTop = (screen.maxY - point.y) / screen.height
-        return abs(point.x - screen.midX) <= screen.height * 0.49 && (0.18 ... 0.57).contains(fromTop)
+        let position = cardPosition(of: point, screen: screen)
+        return abs(position.x) <= 0.49 && (0.18 ... 0.57).contains(position.y)
     }
+
+    /// Where a point lies relative to the cards, in screen heights: right of the middle, below the top.
+    static func cardPosition(of point: CGPoint, screen: CGRect) -> CGPoint {
+        CGPoint(x: (point.x - screen.midX) / screen.height, y: (screen.maxY - point.y) / screen.height)
+    }
+
+    /// Clicks this soon after the list came up still belong to the fight (live 2026-12-21: one 2 s after
+    /// dying hid the list, and the player had to bring it back).
+    static let clickGrace: Duration = .seconds(3)
 
     let columnWidth: CGFloat
     let columns: [[Section]]

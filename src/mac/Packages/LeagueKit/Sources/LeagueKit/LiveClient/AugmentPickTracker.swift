@@ -95,11 +95,23 @@ public struct AugmentPickTracker: Equatable, Sendable {
         for pick in covered + 1 ... available where shownSince[pick] == nil {
             shownSince[pick] = gameTime
         }
-        // Counted from the latest choice: one reached while dead brings the list back.
-        waiting = available - covered
-        let limit = Self.displayTime + Double(waiting - 1) * Self.displayTimePerExtraPick
-        isListDue = clicked < waiting && gameTime - (shownSince.values.max() ?? gameTime) < limit
+        updateDisplay(isDead: isDead, gameTime: gameTime)
         let pick = min(covered + 1 + clicked, available)
         return AugmentPickPrompt(pick: pick, available: available, total: Self.pickLevels.count)
+    }
+
+    /// Decides whether the list is up. A level reached at the very end of the respawn grace leaves no time
+    /// to pick: the list would only flash up on the way back into the fight (1–4 s, live 2026-12-21).
+    private mutating func updateDisplay(isDead: Bool, gameTime: Double) {
+        let windowEnd = isDead ? .infinity : max(Self.startWindow, (respawnedAt ?? 0) + Self.respawnGrace)
+        let choices = shownSince.values.filter { windowEnd - $0 >= Self.minimumWindow }
+        waiting = choices.count
+        // Counted from the latest choice: one reached while dead brings the list back.
+        guard let latest = choices.max(), clicked < waiting else {
+            isListDue = false
+            return
+        }
+        let limit = Self.displayTime + Double(waiting - 1) * Self.displayTimePerExtraPick
+        isListDue = gameTime - latest < limit
     }
 }
