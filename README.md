@@ -68,7 +68,7 @@ Requirements: macOS 14 or later, Apple Silicon.
 | Your champion mastery | League client API (LCU, `127.0.0.1`) | no |
 | ARAM: Mayhem augment tiers | OP.GG champion page (`op.gg`, at most one answered request per champion in 6 h) | champion only |
 | Ranks | OP.GG public MCP API | Riot IDs of the players in your game (can be turned off) |
-| Icons, item data | Riot Data Dragon CDN | no personal data |
+| Icons, artwork, item data | Riot Data Dragon CDN | no personal data |
 
 There is no telemetry, no account and no backend. Details: [PRIVACY.md](PRIVACY.md).
 Build and rank data © OP.GG. Riftglass is not affiliated with OP.GG.

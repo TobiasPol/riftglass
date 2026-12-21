@@ -19,7 +19,7 @@ log (`os.Logger`) and never contain client tokens.
 | OP.GG (`mcp-api.op.gg`) | champ select, if "Pick & ban options" is on | the tier list (no parameters), champion names and roles of your team and of visible enemies (no names or IDs of players); your mastery is read from the local client and never sent |
 | OP.GG (`mcp-api.op.gg`) | ARAM champ select with a bench, if "Pick & ban options" is on | names of your champion and the champions on the bench |
 | OP.GG (`mcp-api.op.gg`) | game start, if "Ränge über OP.GG laden" is on | Riot IDs (name#tag) of the players in your game, region |
-| Riot Data Dragon (`ddragon.leagueoflegends.com`) | first champ select per patch | nothing personal (static files) |
+| Riot Data Dragon (`ddragon.leagueoflegends.com`) | when the client connects or the menu bar shows recent games; artwork when a champion is first shown | nothing personal (static files; the request names the champion) |
 | GitHub (`raw.githubusercontent.com`, releases) | update check | standard Sparkle request (app version, macOS version) |
 
 You can turn off the rank lookup in Settings → "Im Spiel".

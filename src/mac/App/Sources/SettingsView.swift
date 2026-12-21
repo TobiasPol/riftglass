@@ -17,56 +17,36 @@ struct SettingsView: View {
     @Bindable var settings: AppSettings
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
-    private var version: String {
-        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–"
-        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–"
-        return "\(short) (\(build))"
+    var body: some View {
+        TabView {
+            tab("General", systemImage: "gearshape") {
+                Section {
+                    Toggle("Launch at login", isOn: $launchAtLogin)
+                        .onChange(of: launchAtLogin) { _, enabled in setLaunchAtLogin(enabled) }
+                    UpdateSettingsRow()
+                }
+                DiagnosticsSettingsSection(model: model, settings: settings)
+            }
+            tab("Champ Select", systemImage: "person.2") {
+                ChampSelectSettingsSections(settings: settings)
+            }
+            tab("In game", systemImage: "gamecontroller") {
+                InGameSettingsSections(model: model, settings: settings)
+            }
+            tab("About Riftglass", systemImage: "info.circle") { AboutSettingsSection() }
+        }
+        .frame(width: 540, height: 560)
+        .onAppear { launchAtLogin = SMAppService.mainApp.status == .enabled }
     }
 
-    var body: some View {
-        Form {
-            Section("General") {
-                Toggle("Launch at login", isOn: $launchAtLogin)
-                    .onChange(of: launchAtLogin) { _, enabled in setLaunchAtLogin(enabled) }
-                UpdateSettingsRow()
-            }
-            Section("Champ Select") {
-                Toggle("Import item set automatically after lock-in", isOn: $settings.autoImportItemSet)
-                Toggle("Import runes & spells automatically", isOn: $settings.autoImportRunes)
-                Text("""
-                The game mode is detected (Ranked, ARAM, ARAM: Mayhem, Arena, URF …). The first option for that \
-                mode is imported; Riftglass only changes its own rune pages and item sets.
-                """)
-                .font(.caption).foregroundStyle(.secondary)
-                Toggle("Matchup briefing (lane opponent, teams, champion tips)", isOn: $settings.briefingEnabled)
-                Toggle("Pick & ban options (counters, synergies, your mastery)", isOn: $settings.draftOptionsEnabled)
-                Text("""
-                Only uses champions you can see in champ select. Enemy lanes are estimated from OP.GG \
-                statistics. Pick and ban options are ranked from OP.GG statistics and your own mastery – \
-                several options, never chosen for you.
-                """)
-                .font(.caption).foregroundStyle(.secondary)
-            }
-            InGameSettingsSection(model: model, settings: settings)
-            DiagnosticsSettingsSection(model: model, settings: settings)
-            Section("About Riftglass") {
-                LabeledContent("Version", value: version)
-                Text("""
-                Only reads local interfaces of the League client (LCU, Live Client Data API). No memory reading, \
-                no injection, no input automation, no telemetry. Builds and ranks: OP.GG. Riftglass only changes \
-                its own rune pages and item sets.
-                """)
-                .font(.callout)
-                .fixedSize(horizontal: false, vertical: true)
-                Text(Disclaimer.full)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .formStyle(.grouped)
-        .frame(width: 520, height: 760)
-        .onAppear { launchAtLogin = SMAppService.mainApp.status == .enabled }
+    private func tab(
+        _ title: LocalizedStringKey,
+        systemImage: String,
+        @ViewBuilder content: () -> some View
+    ) -> some View {
+        Form(content: content)
+            .formStyle(.grouped)
+            .tabItem { Label(title, systemImage: systemImage) }
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {
@@ -79,6 +59,37 @@ struct SettingsView: View {
             }
         } catch {
             launchAtLogin = SMAppService.mainApp.status == .enabled
+        }
+    }
+}
+
+struct AboutSettingsSection: View {
+    private var version: String {
+        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–"
+        return "\(short) (\(build))"
+    }
+
+    var body: some View {
+        Section {
+            HStack(spacing: 14) {
+                RiftMark().frame(height: 52)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Riftglass").font(.name(24))
+                    Text("Version \(version)").foregroundStyle(.secondary)
+                }
+            }
+            .padding(.vertical, 4)
+            Text("""
+            Only reads local interfaces of the League client (LCU, Live Client Data API). No memory reading, \
+            no injection, no input automation, no telemetry. Builds and ranks: OP.GG. Riftglass only changes \
+            its own rune pages and item sets.
+            """)
+            .fixedSize(horizontal: false, vertical: true)
+            Text(Disclaimer.full)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

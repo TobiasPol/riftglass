@@ -12,30 +12,20 @@ struct ChampionInsightCard: View {
         coordinator.championId.flatMap { coordinator.championDetails[$0] }
     }
 
-    private var hasMatchupsOrItems: Bool {
-        !insight.counters.beats.isEmpty || !insight.counters.beatenBy.isEmpty || !insight.lateItems.isEmpty
-    }
-
     var body: some View {
-        BriefingCard(title: "Champion stats", source: "Data: OP.GG") {
-            VStack(alignment: .leading, spacing: 2) {
+        SheetSection("Champion stats") {
+            VStack(alignment: .leading, spacing: 1) {
                 headline
                 if let profile = profileLine {
-                    Text(profile).font(.system(size: 10)).foregroundStyle(Palette.secondaryText)
+                    Text(profile).font(.label).foregroundStyle(Palette.secondaryText)
                 }
             }
-            StatStrip(insight: insight)
-            if !insight.skillPriority.isEmpty || !insight.combos.isEmpty {
-                Divider().overlay(Palette.hairline)
-            }
+            figures
             if !insight.skillPriority.isEmpty {
                 SkillPriorityRow(priority: insight.skillPriority, detail: detail)
             }
             if !insight.combos.isEmpty {
                 ComboRows(combos: insight.combos)
-            }
-            if hasMatchupsOrItems {
-                Divider().overlay(Palette.hairline)
             }
             // `beats` is sorted by the opponent's win rate; ascending puts the clearest win first.
             MatchupIconsRow(
@@ -56,24 +46,54 @@ struct ChampionInsightCard: View {
         }
     }
 
+    /// Place in the lane and how it moved since the last patch.
     private var headline: some View {
-        HStack(alignment: .center, spacing: 6) {
-            if let tier = insight.tier {
-                OPGGTierBadge(tier: tier)
-            }
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             if let rank = insight.rank {
-                Text(rankText(rank)).font(.system(size: 12, weight: .semibold))
+                Text(rankText(rank)).font(.name(15))
             }
             if let change = insight.rankChange, change != 0 {
                 HStack(spacing: 1) {
                     Image(systemName: change > 0 ? "arrow.up" : "arrow.down").imageScale(.small)
                     Text(verbatim: "\(abs(change))")
                 }
-                .font(.system(size: 10, weight: .medium).monospacedDigit())
-                .foregroundStyle(change > 0 ? Palette.positive : Palette.negative)
+                .font(.label.monospacedDigit())
+                .foregroundStyle(change > 0 ? Palette.favour : Palette.against)
                 .help(String(localized: "Places gained or lost since the last patch"))
             }
-            Spacer(minLength: 0)
+        }
+    }
+
+    /// Columns of equal width, so the numbers stay put from champion to champion.
+    private var figures: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 6), spacing: 0) {
+            if let tier = insight.tier {
+                Figure(value: "\(tier)", caption: "Tier", color: Self.tierColor(tier))
+            }
+            if let winRate = insight.winRate {
+                Figure(value: percent(winRate), caption: "Win rate", color: Palette.winRate(winRate, margin: 0.01))
+            }
+            if let pick = insight.pickRate {
+                Figure(value: percent(pick), caption: "Pick rate")
+            }
+            if let ban = insight.banRate {
+                Figure(value: percent(ban), caption: "Ban rate")
+            }
+            if let kda = insight.kda {
+                Figure(value: kda.formatted(.number.precision(.fractionLength(1))), caption: "KDA")
+            }
+            if let games = insight.games {
+                Figure(value: games.formatted(.number.notation(.compactName)), caption: "Games")
+            }
+        }
+    }
+
+    /// OP.GG tier 1 (OP) … 5.
+    private static func tierColor(_ tier: Int) -> Color {
+        switch tier {
+        case ...2: Palette.favour
+        case 3: Palette.text
+        default: Palette.against
         }
     }
 
@@ -86,17 +106,18 @@ struct ChampionInsightCard: View {
 
     /// Damage type and difficulty, under the headline.
     private var profileLine: String? {
-        var parts: [String] = []
-        switch insight.damageType {
-        case .physical: parts.append(String(localized: "Physical damage"))
-        case .magic: parts.append(String(localized: "Magic damage"))
-        case .hybrid: parts.append(String(localized: "Mixed damage"))
-        case nil: break
+        let damage: String? = switch insight.damageType {
+        case .physical: String(localized: "Physical damage")
+        case .magic: String(localized: "Magic damage")
+        case .hybrid: String(localized: "Mixed damage")
+        case nil: nil
         }
-        if let id = coordinator.championId, let difficulty = coordinator.staticData?.champion(id)?.info?.difficulty {
-            parts.append(String(localized: "Difficulty \(difficulty)/10"))
+        let difficulty = coordinator.championId.flatMap { coordinator.staticData?.champion($0)?.info?.difficulty }
+        return switch (damage, difficulty) {
+        case let (damage?, difficulty?): String(localized: "\(damage), difficulty \(difficulty)/10")
+        case let (nil, difficulty?): String(localized: "Difficulty \(difficulty)/10")
+        default: damage
         }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     @ViewBuilder
@@ -107,7 +128,7 @@ struct ChampionInsightCard: View {
                     IconView(
                         url: coordinator.dataDragon.itemIconURL(item.itemId, version: data.version),
                         icons: coordinator.icons,
-                        size: 22
+                        size: 24
                     )
                     .help(lateItemHelp(item, name: data.itemsById[item.itemId]?.name))
                 }
@@ -118,72 +139,6 @@ struct ChampionInsightCard: View {
     private func lateItemHelp(_ item: ChampionInsight.LateItem, name: String?) -> String {
         let name = name ?? "Item \(item.itemId)"
         let games = item.games.formatted(.number.notation(.compactName))
-        return String(localized: "\(name): \(percent(item.winRate)) win rate · \(games) games")
-    }
-}
-
-/// Win, pick and ban rate, KDA and sample in aligned columns, so they compare at a glance.
-private struct StatStrip: View {
-    let insight: ChampionInsight
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            if let winRate = insight.winRate {
-                stat(percent(winRate), "Win rate", color: Self.color(winRate))
-            }
-            if let pick = insight.pickRate {
-                stat(percent(pick), "Pick rate")
-            }
-            if let ban = insight.banRate {
-                stat(percent(ban), "Ban rate")
-            }
-            if let kda = insight.kda {
-                stat(kda.formatted(.number.precision(.fractionLength(2))), "KDA")
-            }
-            if let games = insight.games {
-                stat(games.formatted(.number.notation(.compactName)), "Games")
-            }
-        }
-        .padding(.vertical, 6)
-        .background(Color.white.opacity(0.03), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-    }
-
-    private static func color(_ winRate: Double) -> Color {
-        if winRate >= 0.51 {
-            return Palette.positive
-        }
-        return winRate <= 0.49 ? Palette.negative : Palette.text
-    }
-
-    private func stat(_ value: String, _ label: LocalizedStringKey, color: Color = Palette.text) -> some View {
-        VStack(spacing: 1) {
-            Text(value).font(.system(size: 12, weight: .semibold).monospacedDigit()).foregroundStyle(color)
-            Text(label).font(.system(size: 9)).foregroundStyle(Palette.tertiaryText).lineLimit(1)
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-/// OP.GG tier 1 (OP) … 5, coloured from strong to weak.
-struct OPGGTierBadge: View {
-    let tier: Int
-
-    var body: some View {
-        Text("Tier \(tier)")
-            .font(.system(size: 10, weight: .bold))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(color.opacity(0.22), in: Capsule())
-            .overlay(Capsule().strokeBorder(color.opacity(0.7)))
-            .foregroundStyle(color)
-    }
-
-    private var color: Color {
-        switch tier {
-        case ...1: Palette.positive
-        case 2: Palette.accent
-        case 3: Palette.text
-        default: Palette.negative
-        }
+        return String(localized: "\(name): \(percent(item.winRate)) win rate, \(games) games")
     }
 }

@@ -14,7 +14,7 @@ struct ChampionTipsCard: View {
             .compactMap { id in coordinator.championDetails[id].flatMap { $0.enemyTips.isEmpty ? nil : (id, $0) } }
             .sorted { ($0.0 == opponentId ? 0 : 1) < ($1.0 == opponentId ? 0 : 1) }
         if own?.1.allyTips.isEmpty == false || !enemies.isEmpty {
-            BriefingCard(title: "Tips", source: "Data: Riot") {
+            SheetSection("Tips") {
                 if let (id, detail) = own, !detail.allyTips.isEmpty {
                     TipsSection(
                         title: String(localized: "Playing \(detail.name)"),
@@ -79,34 +79,26 @@ private struct TipsSection: View {
                 VStack(alignment: .leading, spacing: 5) {
                     ForEach(Array(tips.enumerated()), id: \.offset) { _, tip in
                         Text(tip)
-                            .font(.system(size: 11))
-                            .lineSpacing(2)
+                            .font(.reading)
+                            .lineSpacing(1.5)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(.leading, 9)
-                .overlay(alignment: .leading) {
-                    Capsule().fill(isLane ? Palette.accent.opacity(0.6) : Palette.hairline).frame(width: 2)
-                }
-                .padding(.leading, 6)
+                .padding(.leading, 30)
             }
         }
     }
 
     private var header: some View {
-        HStack(spacing: 6) {
-            ChampionIcon(key: coordinator.key(of: championId), champSelect: coordinator, size: 18)
-            Text(title).font(.system(size: 11, weight: .semibold)).lineLimit(1)
+        HStack(spacing: 8) {
+            ChampionIcon(key: coordinator.key(of: championId), champSelect: coordinator, size: 22)
+            Text(title).font(.name(14)).lineLimit(1)
             if isLane {
-                Text("Your lane")
-                    .font(.system(size: 9, weight: .medium))
-                    .padding(.horizontal, 5).padding(.vertical, 1)
-                    .background(Palette.accent.opacity(0.18), in: Capsule())
-                    .foregroundStyle(Palette.accent)
+                Text("Your lane").font(.note).foregroundStyle(Palette.against)
             }
             Spacer(minLength: 4)
             if !isExpanded {
-                Text("\(tips.count) tips").font(.system(size: 10)).foregroundStyle(Palette.tertiaryText)
+                Text("\(tips.count) tips").font(.note).foregroundStyle(Palette.tertiaryText)
             }
             Image(systemName: "chevron.right")
                 .font(.system(size: 9, weight: .semibold))

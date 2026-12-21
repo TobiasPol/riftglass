@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **New look.** Riftglass now takes its colours and its fracture from the app icon. In champ select the header puts
+  your champion's artwork against your lane opponent's; the crack between them gives the side with the better
+  head-to-head win rate more room. Cyan always means in your favour and red against you, also for red-green
+  colour-blind players. The Tab overlay, rank banner, skill hint, augment list, menu bar and setup window match.
+- **The build comes first.** After lock-in the build is at the top instead of below the briefing, with a tab per
+  option, and the import buttons stay at the bottom of the panel wherever you scroll. They import the option shown.
+- **Menu bar:** your last game over its champion's artwork, the games before it with icons. Settings are split into
+  tabs.
 - **ARAM: your champion and the bench.** Champ select lists OP.GG's ARAM tier and win rate for your champion and
   everything on the bench. Swapping to a bench champion shows its build at once. Part of the pick & ban options.
 - **Recent form in the menu bar**: average KDA, CS/min and kill participation of your last games.

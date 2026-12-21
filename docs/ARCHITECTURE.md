@@ -107,3 +107,8 @@ löscht beim App-Start alte Patches (behält zwei) und Cache-Dateien älter als 
   damit `present` die neue Größe misst (Skill-Overlay).
 - **Fixtures** liegen am Repo-Root und werden über `#filePath` gefunden (SwiftPM-Ressourcen dürfen
   nicht außerhalb des Packages liegen).
+- **Gestaltung in `App/Sources/Design`:** `Palette` (Farben aus dem App-Icon; `favour`/`against` sind immer die zwei
+  Seiten eines Matchups, nie Dekoration), Schriften (Avenir Next Condensed für Namen und Zahlen, SF zum Lesen,
+  nichts unter 10 pt), `SheetSection` statt Cards und `Fracture`. Der Riss im `DuelHeader` ist eine Anzeige: Seine
+  Position folgt der Head-to-Head-Winrate (gestreckt um 50 %, die Zahl steht immer daneben). Overlays im Spiel
+  bleiben einfarbig ohne `Material`. Quellenangabe und Riot-Hinweis stehen im festen Fuß des Panels.

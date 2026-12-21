@@ -78,6 +78,18 @@ struct DataDragonTests {
             == "https://ddragon.leagueoflegends.com/cdn/img/perk-images/x.png")
     }
 
+    /// `tiles/Fiddlesticks_0.jpg` answers 403; every other champion uses its key (checked for 16.24.1).
+    @Test func artworkNamesFollowTheKeyExceptFiddlesticks() throws {
+        func champion(_ key: String) throws -> Champion {
+            let json = #"{"id":"\#(key)","key":"1","name":"x","image":{"full":"x.png"}}"#
+            return try JSONDecoder().decode(Champion.self, from: Data(json.utf8))
+        }
+        let dragon = DataDragon(fetcher: FixtureFetcher(), cacheDirectory: cache)
+        #expect(try dragon.championArtURL(champion("LeeSin")).absoluteString
+            == "https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/LeeSin_0.jpg")
+        #expect(try dragon.championArtURL(champion("Fiddlesticks")).lastPathComponent == "FiddleSticks_0.jpg")
+    }
+
     @Test func offlineLatestVersionSkipsIncompleteOrOtherLocaleDirectories() async throws {
         let fetcher = FixtureFetcher()
         _ = try await DataDragon(fetcher: fetcher, cacheDirectory: cache).staticData(version: "15.22.1")

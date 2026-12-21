@@ -9,32 +9,30 @@ struct BenchCard: View {
     var body: some View {
         let bench = coordinator.bench
         if !bench.championIds.isEmpty {
-            BriefingCard(title: "Your champion and the bench", source: "Data: OP.GG") {
+            SheetSection("Your champion and the bench") {
                 ForEach(bench.ranked, id: \.self) { id in
                     row(id, insight: bench.insights[id])
                 }
-                Text("ARAM win rates over all players – options, not a recommendation.")
-                    .font(.system(size: 10)).foregroundStyle(Palette.tertiaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+                SheetNote("ARAM win rates over all players – options, not a recommendation.")
             }
         }
     }
 
     private func row(_ id: Int, insight: ChampionInsight?) -> some View {
-        HStack(spacing: 8) {
-            ChampionIcon(key: coordinator.key(of: id), champSelect: coordinator, size: 24)
-            Text(coordinator.name(of: id)).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+        HStack(spacing: 10) {
+            ChampionIcon(key: coordinator.key(of: id), champSelect: coordinator, size: 28)
+            Text(coordinator.name(of: id)).font(.name(15)).lineLimit(1)
             if id == coordinator.championId {
-                Text("you").font(.system(size: 10)).foregroundStyle(Palette.accent)
+                Text("you").font(.note).foregroundStyle(Palette.facet)
             }
             Spacer(minLength: 4)
             if let tier = insight?.tier {
-                Text("Tier \(tier)").font(.system(size: 10)).foregroundStyle(Palette.secondaryText)
+                Text("Tier \(tier)").font(.label).foregroundStyle(Palette.secondaryText)
             }
             Text(insight?.winRate.map { percent($0) } ?? "–")
-                .font(.system(size: 11).monospacedDigit())
-                .foregroundStyle(Palette.secondaryText)
-                .frame(width: 44, alignment: .trailing)
+                .font(.figure(15))
+                .foregroundStyle(insight?.winRate.map { Palette.winRate($0) } ?? Palette.tertiaryText)
+                .frame(width: 38, alignment: .trailing)
         }
     }
 }

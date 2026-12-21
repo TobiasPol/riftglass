@@ -10,22 +10,19 @@ struct DraftSection: View {
     var body: some View {
         let draft = coordinator.draft
         if !draft.bans.isEmpty {
-            BriefingCard(title: "Ban options", source: "Data: OP.GG") {
+            SheetSection("Ban options") {
                 ForEach(draft.bans) { DraftOptionRow(option: $0, coordinator: coordinator, isBan: true) }
-                note("Likely enemy picks that are strong – options, not a recommendation.")
+                SheetNote("Likely enemy picks that are strong – options, not a recommendation.")
             }
         }
         if !draft.picks.isEmpty {
-            BriefingCard(title: pickTitle(draft.role), source: "Data: OP.GG") {
+            SheetSection(pickTitle(draft.role)) {
                 opponentLine(draft)
                 ForEach(draft.picks.prefix(draft.bans.isEmpty ? 5 : 3)) {
                     DraftOptionRow(option: $0, coordinator: coordinator, isBan: false)
                 }
-                note(Self.pickNote)
+                SheetNote(Self.pickNote)
             }
-        }
-        if !draft.teamSynergies.isEmpty {
-            TeamSynergyCard(coordinator: coordinator, synergies: draft.teamSynergies)
         }
     }
 
@@ -35,11 +32,11 @@ struct DraftSection: View {
 
     private func pickTitle(_ role: Role?) -> LocalizedStringKey {
         guard let role else { return "Pick options" }
-        return "Pick options · \(role.displayName)"
+        return "Pick options for \(role.displayName)"
     }
 
     private func opponentLine(_ draft: DraftAdvice) -> some View {
-        Text(opponentText(draft.opponent)).font(.system(size: 10)).foregroundStyle(Palette.secondaryText)
+        Text(opponentText(draft.opponent)).font(.label).foregroundStyle(Palette.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -53,11 +50,6 @@ struct DraftSection: View {
         }
         return String(localized: "Against \(name) (likely)")
     }
-
-    private func note(_ text: LocalizedStringKey) -> some View {
-        Text(text).font(.system(size: 10)).foregroundStyle(Palette.tertiaryText)
-            .fixedSize(horizontal: false, vertical: true)
-    }
 }
 
 private struct DraftOptionRow: View {
@@ -66,21 +58,20 @@ private struct DraftOptionRow: View {
     let isBan: Bool
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            ChampionIcon(key: coordinator.key(of: option.id), champSelect: coordinator, size: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(coordinator.name(of: option.id)).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+        HStack(alignment: .top, spacing: 10) {
+            ChampionIcon(key: coordinator.key(of: option.id), champSelect: coordinator, size: 32)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(coordinator.name(of: option.id)).font(.name(15)).lineLimit(1)
                     if !isBan, option.id == coordinator.championId {
-                        Text("hovered").font(.system(size: 10)).foregroundStyle(Palette.accent)
+                        Text("hovered").font(.note).foregroundStyle(Palette.facet)
                     }
                     Spacer(minLength: 4)
                     if let winRate = option.winRate {
-                        Text(percent(winRate)).font(.system(size: 11).monospacedDigit())
-                            .foregroundStyle(Palette.secondaryText)
+                        Text(percent(winRate)).font(.figure(15))
                     }
                 }
-                Text(reasons).font(.system(size: 10)).lineLimit(2)
+                Text(reasons).font(.label).lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -91,11 +82,13 @@ private struct DraftOptionRow: View {
         var result = AttributedString()
         for (index, scored) in option.reasons.prefix(3).enumerated() {
             if index > 0 {
-                var separator = AttributedString(" · ")
+                var separator = AttributedString("\u{2003}")
                 separator.foregroundColor = Palette.tertiaryText
                 result.append(separator)
             }
-            var part = AttributedString(DraftReasonText.text(scored.reason, coordinator: coordinator))
+            // Lines break between reasons, not inside one.
+            let text = DraftReasonText.text(scored.reason, coordinator: coordinator)
+            var part = AttributedString(text.replacingOccurrences(of: " ", with: "\u{00A0}"))
             part.foregroundColor = color(scored)
             result.append(part)
         }
@@ -105,34 +98,33 @@ private struct DraftOptionRow: View {
     private func color(_ scored: ScoredReason) -> Color {
         if isBan {
             if case .countersYourPick = scored.reason {
-                return Palette.negative
+                return Palette.against
             }
             return Palette.secondaryText
         }
         if scored.impact >= 0.25 {
-            return Palette.positive
+            return Palette.favour
         }
-        return scored.impact <= -0.25 ? Palette.negative : Palette.secondaryText
+        return scored.impact <= -0.25 ? Palette.against : Palette.secondaryText
     }
 }
 
-private struct TeamSynergyCard: View {
+struct TeamSynergySection: View {
     let coordinator: ChampSelectCoordinator
     let synergies: [TeamSynergy]
 
     var body: some View {
-        BriefingCard(title: "Synergy with your team", source: "Data: OP.GG") {
+        SheetSection("Synergy with your team") {
             ForEach(synergies) { duo in
-                HStack(spacing: 8) {
-                    ChampionIcon(key: coordinator.key(of: duo.allyId), champSelect: coordinator, size: 20)
-                    Text(coordinator.name(of: duo.allyId)).font(.system(size: 11)).lineLimit(1)
-                    Spacer()
-                    Text("\(percent(duo.winRate)) together · \(duo.games.formatted()) games")
-                        .font(.system(size: 11).monospacedDigit())
-                        .foregroundStyle(
-                            duo.winRate >= 0.52 ? Palette.positive : duo.winRate <= 0.48 ? Palette
-                                .negative : Palette.secondaryText
-                        )
+                HStack(spacing: 10) {
+                    ChampionIcon(key: coordinator.key(of: duo.allyId), champSelect: coordinator, size: 24)
+                    Text(coordinator.name(of: duo.allyId)).font(.name(15)).lineLimit(1)
+                    Spacer(minLength: 4)
+                    Text("\(duo.games.formatted()) games").font(.note.monospacedDigit())
+                        .foregroundStyle(Palette.tertiaryText)
+                    Text(percent(duo.winRate)).font(.figure(15))
+                        .foregroundStyle(Palette.winRate(duo.winRate))
+                        .frame(width: 38, alignment: .trailing)
                 }
             }
         }
@@ -153,7 +145,7 @@ enum DraftReasonText {
         case let .countersYourPick(yourChampionId, winRate, _):
             String(localized: "Beats your \(coordinator.name(of: yourChampionId)) (\(percent(winRate)))")
         case let .presence(pickRate, banRate):
-            String(localized: "Picked \(percent(pickRate)) · banned \(percent(banRate))")
+            String(localized: "Picked \(percent(pickRate)), banned \(percent(banRate))")
         default:
             fixedText(reason)
         }
