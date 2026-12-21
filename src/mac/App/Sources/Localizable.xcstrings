@@ -257,6 +257,16 @@
         }
       }
     },
+    "2×: you took it in 2 recent games": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2×: in 2 der letzten Spiele genommen"
+          }
+        }
+      }
+    },
     "A panel docks next to the client: your matchup, options and a build to import with one click.": {
       "localizations": {
         "de": {
@@ -881,6 +891,16 @@
         }
       }
     },
+    "Goes with your build": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passt zu deinem Build"
+          }
+        }
+      }
+    },
     "Gold": {
       "localizations": {
         "de": {
@@ -1397,6 +1417,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicht verbunden"
+          }
+        }
+      }
+    },
+    "Not listed: OP.GG tier 3 to 5": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gelistet: OP.GG-Tier 3 bis 5"
           }
         }
       }
@@ -1996,6 +2026,16 @@
         }
       }
     },
+    "Taken in %lld recent games": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %lld der letzten Spiele genommen"
+          }
+        }
+      }
+    },
     "Teams": {
       "localizations": {
         "de": {
@@ -2424,6 +2464,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ø KP %@"
+          }
+        }
+      }
+    },
+    "◆ goes with your items or planned build": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "◆ passt zu deinen Items oder deinem geplanten Build"
           }
         }
       }

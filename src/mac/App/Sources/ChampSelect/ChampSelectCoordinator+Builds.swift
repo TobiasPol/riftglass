@@ -123,7 +123,15 @@ extension ChampSelectCoordinator {
     }
 
     func applyAugmentBoard(_ board: AugmentBoard) {
-        augmentBoard = board
-        lastAugmentBoard = board
+        let own = board.personalised(pickCounts: settings.augmentPicks.pickCounts)
+        augmentBoard = own
+        lastAugmentBoard = own
+    }
+
+    /// The match history can arrive after the board.
+    func augmentPicksChanged() {
+        if let augmentBoard {
+            applyAugmentBoard(augmentBoard)
+        }
     }
 }

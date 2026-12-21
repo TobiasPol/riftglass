@@ -42,6 +42,8 @@ None. Release script uses `NOTARY_PROFILE` (default `riftglass`, a notarytool ke
 - OP.GG MCP answers in a class notation, not JSON – parse with `OPGGNotation`.
 - OP.GG is the only source of builds, roles and augments; never add Riot's client recommendations
   (`recommended-pages`, `recommended-champion-positions`) back, not even as a fallback.
+- Within an OP.GG tier the in-game augment list may be reordered by the player's own items and past picks
+  (`AugmentBoard.personalised`) – never across tiers, never by enemy data or results (docs/COMPLIANCE.md).
 - Mayhem augments come from the op.gg page (`OPGGAugmentPage`), not from `lol_list_aram_augments` – the
   MCP tool only returns tiers 3–5 and omits the champion's best augments. Rank by OP.GG's `tier` (0 = S),
   never by `performance`; `popular` is a score, not a pick share. This page is the only one Riftglass reads.

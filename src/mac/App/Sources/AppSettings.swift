@@ -29,6 +29,7 @@ final class AppSettings {
         static let toggleKey = "augmentToggleKeyCode"
         static let objectiveTimers = "objectiveTimersEnabled"
         static let recentGames = "recentGames"
+        static let augmentPicks = "augmentPicks"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -112,6 +113,11 @@ final class AppSettings {
         didSet { defaults.set(try? JSONEncoder().encode(recentGames), forKey: Key.recentGames) }
     }
 
+    /// Augments of the player's recent ARAM: Mayhem games, from the client's match history.
+    var augmentPicks: [AugmentPickRecord] {
+        didSet { defaults.set(try? JSONEncoder().encode(augmentPicks), forKey: Key.augmentPicks) }
+    }
+
     var onboardingCompleted: Bool {
         didSet { defaults.set(onboardingCompleted, forKey: Key.onboarding) }
     }
@@ -145,6 +151,8 @@ final class AppSettings {
             .flatMap { try? JSONDecoder().decode(BuildOption.self, from: $0) }
         recentGames = defaults.data(forKey: Key.recentGames)
             .flatMap { try? JSONDecoder().decode([GameSummary].self, from: $0) } ?? []
+        augmentPicks = defaults.data(forKey: Key.augmentPicks)
+            .flatMap { try? JSONDecoder().decode([AugmentPickRecord].self, from: $0) } ?? []
     }
 }
 
@@ -175,6 +183,7 @@ extension AppSettings {
         "EUW", "EUNE", "NA", "KR", "JP", "BR", "LAN", "LAS", "OCE", "TR", "RU", "SG", "TW", "VN", "ME"
     ]
     static let maxRecentGames = 10
+    static let maxAugmentPickGames = 50
 
     var effectiveRegion: String? {
         manualRegion ?? region

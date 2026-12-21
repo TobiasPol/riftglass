@@ -26,7 +26,7 @@ struct TabOverlayView: View {
                 }
                 // ARAM: Mayhem – always reachable, also when the automatic list guessed the timing wrong.
                 if let board = coordinator.augmentBoard, !board.isEmpty {
-                    AugmentColumnsView(board: board, limit: 3, icons: coordinator.champSelect.icons, iconSize: 20)
+                    AugmentColumnsView(board: board, limit: 5, icons: coordinator.champSelect.icons, iconSize: 20)
                 }
             }
             Text("Ranks: OP.GG. \(Disclaimer.short)")

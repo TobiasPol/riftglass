@@ -5,11 +5,11 @@ import OverlayKit
 
 /// What ⌥A last did to the augment overlay (reset every game).
 enum AugmentOverride: String, Equatable {
-    /// Shown while a choice is likely open (`AugmentPickTracker`).
+    /// Shown for a while after a choice came up (`AugmentPickTracker.isListDue`).
     case auto
     /// Hidden by the player for the rest of the game, until ⌥A again.
     case hidden
-    /// Shown by the player without a pending choice, until ⌥A again.
+    /// Shown by the player, until ⌥A again or until the choice that was open is over.
     case pinned
 }
 
@@ -23,7 +23,9 @@ extension InGameCoordinator {
 
     /// Beside League's selection cards (augments, stat anvils).
     static func cardSide(_ side: OverlaySide) -> OverlayPanel.Anchor {
-        .besideCentre(side, clearHalfWidth: 0.5, gap: 24, centreY: 0.42)
+        .besideCentre(
+            side, clearHalfWidth: AugmentLayout.clearHalfWidth, gap: AugmentLayout.gap, centreY: 0.42
+        )
     }
 
     static let augmentLog = Logger(subsystem: "de.polleydigital.riftglass", category: "Augments")
@@ -56,6 +58,10 @@ extension InGameCoordinator {
         if let prompt, augmentOverride == .hidden, prompt.available > augmentPrompt?.available ?? 0 {
             augmentOverride = .auto
         }
+        // Brought back during a choice (e.g. after a click on a Stat Anvil): over when the choice is.
+        if prompt == nil, augmentPrompt != nil, augmentOverride == .pinned {
+            augmentOverride = .auto
+        }
         if prompt != augmentPrompt {
             let time = Int(snapshot.stats.gameTime), dead = me.isDead ?? false
             Self.augmentLog.notice(
@@ -81,12 +87,11 @@ extension InGameCoordinator {
     func refreshAugmentOverlay() {
         let gameInFront = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == LeagueBundleID.game
         let wanted = switch augmentOverride {
-        case .auto: augmentPrompt != nil
+        case .auto: augmentPrompt != nil && augmentTracker.isListDue
         case .hidden: false
         case .pinned: true
         }
-        guard settings.augmentOverlayEnabled, wanted, gameInFront, !isTabHeld,
-              let board = augmentBoard, !board.isEmpty
+        guard settings.augmentOverlayEnabled, wanted, gameInFront, !isTabHeld, augmentBoard?.isEmpty == false
         else { return hideAugments() }
         let content = AugmentPanelContent(
             prompt: augmentPrompt,
@@ -95,8 +100,11 @@ extension InGameCoordinator {
         )
         guard content != shownAugmentContent || augmentPanel?.isVisible != true else { return }
         shownAugmentContent = content
+        adaptAugmentBoard()
+        guard let board = augmentBoard else { return }
+        let screen = gameScreen()
         let view = AugmentOverlayView(
-            board: board,
+            layout: .make(board: board, screen: screen?.frame.size ?? CGSize(width: 1920, height: 1080)),
             prompt: content.prompt,
             icons: champSelect.icons,
             shortcutLabel: content.shortcutLabel
@@ -106,7 +114,6 @@ extension InGameCoordinator {
         } else {
             augmentPanel = OverlayPanel(rootView: view)
         }
-        let screen = gameScreen()
         augmentPanel?.present(on: screen, anchor: Self.augmentAnchor)
         if let augmentPanel {
             let frame = NSStringFromRect(augmentPanel.frame), screenFrame = NSStringFromRect(screen?.frame ?? .zero)
@@ -116,10 +123,32 @@ extension InGameCoordinator {
             """)
         }
         hideSkills() // the pill would sit on League's card tooltip
+        watchCardClicks()
+    }
+
+    /// The game reports no picks, so the player's own click on a card ends the list. Listening starts
+    /// with the list and stops with it.
+    private func watchCardClicks() {
+        guard augmentPrompt != nil else { return cardClicks.stop() }
+        let shownAt = ContinuousClock.now
+        cardClicks.start { [weak self] point in
+            // A click in the first moment still belonged to the fight.
+            guard let self, shownAt.duration(to: .now) > .seconds(1), let screen = gameScreen(),
+                  AugmentLayout.isOnCards(point, screen: screen.frame)
+            else { return }
+            augmentTracker.cardClicked()
+            if augmentOverride == .pinned {
+                augmentOverride = .auto
+            }
+            let due = augmentTracker.isListDue
+            Self.augmentLog.notice("Card clicked, list stays: \(due)")
+            refreshAugmentOverlay()
+        }
     }
 
     func hideAugments() {
         shownAugmentContent = nil
+        cardClicks.stop()
         guard augmentPanel?.isVisible == true else { return }
         augmentPanel?.dismiss()
         let state = augmentOverride.rawValue, tab = isTabHeld
@@ -131,6 +160,27 @@ extension InGameCoordinator {
 
     private static func describe(_ prompt: AugmentPickPrompt?) -> String {
         prompt.map { "pick \($0.pick)/\($0.total) available=\($0.available)" } ?? "none"
+    }
+
+    private func adoptAugmentBoard(_ board: AugmentBoard) {
+        augmentBoard = board
+        adaptAugmentBoard()
+    }
+
+    /// Fits the order within OP.GG's tiers to the items the player has now. Runs when a list comes up,
+    /// not with every snapshot – rows must not jump while the player reads them.
+    func adaptAugmentBoard() {
+        guard let board = augmentBoard else { return }
+        var focus: BuildFocus?
+        if let me = snapshot?.me, let data = champSelect.staticData {
+            let plan = itemPlan(for: me)
+            focus = BuildFocus.make(owned: me.items.map(\.itemID), planned: plan?.required ?? [], data: data)
+        }
+        let own = board.personalised(pickCounts: settings.augmentPicks.pickCounts, focus: focus)
+        augmentBoard = own
+        let traits = focus?.traits.map(\.rawValue).sorted() ?? []
+        let marked = own.columns.map { $0.entries.count { $0.fit != .none } }
+        Self.augmentLog.notice("Adapted to \(traits, privacy: .public), marked \(marked, privacy: .public)")
     }
 
     /// After this many failed loads the game goes on without the list. Only a load that got no answer
@@ -145,7 +195,7 @@ extension InGameCoordinator {
         else { return }
         if let board = champSelect.lastAugmentBoard, board.championId == championId {
             Self.augmentLog.notice("Board from champ select: \(board.columns.map(\.entries.count), privacy: .public)")
-            augmentBoard = board
+            adoptAugmentBoard(board)
             return
         }
         let retryDelay = Duration.seconds(30 * (augmentLoadFailures + 1))
@@ -164,8 +214,8 @@ extension InGameCoordinator {
                 try? await Task.sleep(for: retryDelay) // OP.GG failed: retry later, not every second
             }
             guard !Task.isCancelled, let self else { return }
-            augmentBoard = board
             if let board {
+                adoptAugmentBoard(board)
                 champSelect.icons.prefetch(board.iconURLs)
                 refreshAugmentOverlay()
             } else {

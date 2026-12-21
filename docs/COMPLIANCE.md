@@ -36,13 +36,27 @@ Diese Datei ist verbindlich; Features, die hier als verboten stehen, werden nich
   und die Spell-Auswahl des Spielers ändern. Abschaltbar in den Einstellungen.
 - Skillpunkt-Overlay: zeigt die nächste Fähigkeit einer Statistik-Skill-Order als Hinweis; drückt keine
   Taste und levelt nichts (keine Eingabe-Automatisierung). Nur eigene Daten aus dem Live Client.
-- Mayhem-Augments (Champ Select + Overlay im Spiel): statische OP.GG-Tierliste des eigenen Champions, vor
+- Mayhem-Augments (Champ Select + Overlay im Spiel): OP.GG-Tierliste des eigenen Champions, vor
   dem Spiel bekannt (Riot: Overlays mit „static data that is available prior to the game“ erlaubt). Pro
   Seltenheit mehrere Optionen mit OP.GGs Tier (S, 1–5) –
   **nie Siegquoten** („Products cannot display win rates for Augments“, developer.riotgames.com/docs/lol),
   nie eine einzelne Anweisung. Das Overlay erscheint anhand der eigenen Stufe und des eigenen Todes-Status
   (Live Client); die angebotenen Karten werden **nicht** gelesen. Bildschirmaufnahme/OCR der Auswahlkarten
   bleibt ausgeschlossen, bis Riot es bestätigt. Abschaltbar.
+- Klick auf eine Augment-Karte (seit 2026-12-21): Solange die Liste offen ist, hört Riftglass linke Mausklicks mit
+  (`ClickMonitor`, globaler NSEvent-Monitor: nur eine Kopie, kann nichts ändern oder senden) und blendet die Liste
+  nach einem Klick im Kartenbereich aus. Welche Karte es war, wird nicht ausgewertet; keine Eingabe-Automatisierung.
+- Eigene Augment-Historie (seit 2026-12-21): nur die eigenen Augments vergangener Mayhem-Spiele aus dem
+  Match-Verlauf des Clients, vor dem Spiel bekannt. Sie ordnen Einträge nur **innerhalb** eines OP.GG-Tiers und
+  zeigen „2×“ (Anzahl Spiele). Siege werden nicht ausgelesen – auch eine persönliche Augment-Siegquote wäre eine
+  Siegquote.
+- Anpassung an den eigenen Build (vom Projektinhaber entschieden am 2026-12-21): Die Augment-Liste ist damit nicht
+  mehr rein statisch. Sie ordnet **innerhalb** eines OP.GG-Tiers nach den eigenen Items im laufenden Spiel (ersatzweise
+  dem geplanten Build) und markiert Passendes mit „◆“ (`BuildFocus`). Grenzen: nur eigene, im Spiel sichtbare Daten –
+  keine Gegner-Items, keine Gegner-Picks; OP.GGs Tier bleibt maßgeblich; weiterhin viele Optionen, nie eine einzelne
+  Anweisung, nie Siegquoten. **Restrisiko:** Riot erlaubt ausdrücklich nur Overlays mit „static data that is available
+  prior to the game“ und verbietet, Entscheidungen zu diktieren; ob eine Sortierung nach eigenen Items darunter fällt,
+  ist nicht bestätigt. Bei Einwänden von Riot entfällt der `focus`-Parameter in `AugmentBoard.personalised`.
 - Matchup-Briefing im Champ Select: nur Champions, die der Spieler sieht (gelockte Gegner – keine
   Gegner-Hovers, keine Namen oder Ränge der Gegner). Gegner-Lanes werden aus OP.GG-Lane-Anteilen geschätzt
   und als „vermutlich“ markiert. Team-Hinweise sind neutrale Beobachtungen („… ist eine Option“), abschaltbar.

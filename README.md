@@ -34,7 +34,8 @@ reading. It lives in your menu bar and uses close to 0 % CPU while League is clo
 - A **skill-point hint** above the ability bar whenever you can level an ability, following OP.GG's
   most common skill order.
 - **ARAM: Mayhem**: whenever an augment choice is open (game start, then levels 7, 11 and 15 while dead
-  or in the fountain), your champion's strong augments per rarity appear left of the selection cards.
+  or in the fountain), your champion's strong augments per rarity appear left of the selection cards – as many as fit on
+  your screen, ordered within each tier by what goes with your current items and what you took in recent games.
   <kbd>⌥A</kbd> hides the list until the next choice or shows it any time.
 - Optional, off by default: an item-gold estimate per lane, calculated from visible items only.
 
@@ -47,7 +48,8 @@ recent ones.
    It is signed with a Developer ID and notarized by Apple.
 2. Drag Riftglass to Applications and start it. A ◆ appears in the menu bar.
 3. For the Tab overlay and <kbd>⌥A</kbd>, grant **Input Monitoring** when asked, then restart Riftglass.
-   Riftglass only *listens* for these keys and never changes or sends input.
+   Riftglass only *listens* for these keys and never changes or sends input. In ARAM: Mayhem it also notices a
+   click on an augment card while the augment list is open, to hide the list; this needs no permission.
 
 Riftglass is in **English and German** and follows your macOS language; champion, item and augment
 names use the same language. To pick one for Riftglass only: System Settings → General → Language &

@@ -82,6 +82,8 @@ public struct Item: Decodable, Equatable, Sendable {
     public let image: DDImage
     public let gold: Gold?
     public let from: [String]?
+    /// Riot's shop categories, e.g. ["Health", "SpellDamage"]; the same in every language.
+    public let tags: [String]?
     /// Item this one develops from without being bought (Muramana from Manamune).
     public let specialRecipe: Int?
 }

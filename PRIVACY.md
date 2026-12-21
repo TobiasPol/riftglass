@@ -4,9 +4,13 @@ Riftglass has no account, no backend, no analytics and no telemetry. Logs go onl
 log (`os.Logger`) and never contain client tokens.
 
 ## What stays on your Mac
-- The League client's local API (LCU) on `127.0.0.1`: champ select, rune pages, item sets, region.
+- The League client's local API (LCU) on `127.0.0.1`: champ select, rune pages, item sets, region,
+  and the augments you took in your recent ARAM: Mayhem games (match history; game ID, champion and augment IDs
+  of up to 50 games are stored in the settings and never sent).
   The auth token is read from the client's process arguments and only kept in memory.
 - The Live Client Data API on `127.0.0.1:2999` during a game.
+- The keys Riftglass listens for (Tab and the overlay shortcut) and, only while the ARAM: Mayhem augment list is
+  open, the position of left clicks – to notice that you chose a card. Neither is stored nor sent.
 - Settings in `UserDefaults`, caches in `~/Library/Caches/Riftglass` and
   `~/Library/Application Support/Riftglass`.
 

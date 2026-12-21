@@ -35,8 +35,16 @@ Welche Statistik (`BuildQueue`: ranked/flex/aram) und welche Importe gelten, ent
 In ARAM: Mayhem zusätzlich `AugmentBoardLoader` (App): `OPGGAugmentProvider` (liest OP.GGs Tierliste aus
 der öffentlichen Champion-Seite, `OPGGAugmentPage`; das MCP-Tool liefert nur Tier 3–5) + `AugmentCatalog`
 (DataKit, CommunityDragon: lokalisierter Name, Icon) → `AugmentBoard`: OP.GGs Reihenfolge (Tier, dann
-Beliebtheit), pro Seltenheit. Im Spiel zeigt `InGameCoordinator+Augments` das Board, solange `AugmentPickTracker`
-(LeagueKit, pur: Stufe 3/7/11/15 + tot/Brunnen) eine Wahl vermutet; mit Tab jederzeit.
+Beliebtheit), pro Seltenheit. `AugmentBoard.personalised` zieht innerhalb eines Tiers vor, was der Spieler zuletzt
+öfter genommen hat (`AugmentPickRecord` aus dem Match-Verlauf der LCU, geladen von `AppModel` nach dem Verbinden und
+zu jedem Champ Select, gespeichert, weil die LCU im Spiel zu ist). Davor kommt, was zum aktuellen Build passt:
+`BuildFocus` (App, pur) vergleicht die Data-Dragon-Tags der eigenen Items (unter 2000 Gold: des geplanten Builds) mit
+Riots `augmentDisplayTags` – Schaden, Widerstand oder beides – und kennt die Augments, die ein bestimmtes Item
+aufwerten. Neu geordnet wird nur, wenn die Liste erscheint, nicht während sie gelesen wird. Im Spiel zeigt `InGameCoordinator+Augments` das
+Board, wenn `AugmentPickTracker` (LeagueKit, pur: Stufe 3/7/11/15 + tot/Brunnen) eine Wahl vermutet, bis zum Klick auf eine
+Karte (`ClickMonitor`, läuft nur solange die Liste offen ist), höchstens 25 s
+(`isListDue`; die Wahl selbst bleibt bis zum Ende des Fensters offen); `AugmentLayout` füllt den freien Platz neben
+den Karten mit 1–4 Spalten. Mit Tab jederzeit.
 
 Matchup-Briefing (`ChampSelectCoordinator+Briefing`, unabhängig von den Builds): sichtbare Gegner aus
 `ChampSelectSession.enemyPicks` → `LaneAssigner` (StatsKit, pur; OP.GG-Lane-Anteile aus

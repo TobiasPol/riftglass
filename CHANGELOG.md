@@ -11,6 +11,16 @@
   tabs.
 - **ARAM: your champion and the bench.** Champ select lists OP.GG's ARAM tier and win rate for your champion and
   everything on the bench. Swapping to a bench champion shows its build at once. Part of the pick & ban options.
+- **ARAM: Mayhem – a list that covers the offer.** Instead of four augments per rarity the in-game list shows all of
+  OP.GG's tiers S to 2 that fit beside the cards (up to four columns on a wide screen). It says when it is
+  complete, so an augment that is missing is a weaker one. Tab and champ select list five per rarity.
+- **The list follows your game.** Within a tier, augments that go with your items come first, marked "◆": damage or
+  resilience, whichever you are building, and upgrades of an item you have or plan. Before you have bought much, the
+  planned build counts.
+- **Your own picks count.** After that, augments you took in recent Mayhem games come first, marked "2×". They
+  come from the client's match history and stay on your Mac.
+- **The augment list goes away sooner:** as soon as you click a card, at the latest after 25 seconds instead
+  of staying for the whole death. With several choices waiting it stays for each of them; <kbd>⌥A</kbd> brings it back.
 - **Recent form in the menu bar**: average KDA, CS/min and kill participation of your last games.
 - **Matchups for champions with several words in their name – fixed.** The matchup card, matchup build and
   head-to-head never loaded for Lee Sin, Miss Fortune, Wukong, Master Yi, Twisted Fate and seven others,

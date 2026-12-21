@@ -82,4 +82,77 @@ struct AugmentPickTrackerTests {
         #expect(tracker.update(level: 11, isDead: false, gameTime: 435) == nil)
         #expect(tracker.update(level: 11, isDead: true, gameTime: 600)?.pick == 3)
     }
+
+    /// Live game 2026-12-21: the list stayed up for the whole window (0–76 s, 322–356 s, …).
+    @Test func listGoesAwayBeforeTheShopWindowEnds() {
+        var tracker = AugmentPickTracker()
+        _ = tracker.update(level: 3, isDead: false, gameTime: 1)
+        #expect(tracker.isListDue)
+        #expect(tracker.update(level: 3, isDead: false, gameTime: 27)?.pick == 1) // still pending …
+        #expect(!tracker.isListDue) // … but no longer listed
+        _ = tracker.update(level: 3, isDead: false, gameTime: 76)
+        _ = tracker.update(level: 7, isDead: true, gameTime: 322)
+        #expect(tracker.isListDue)
+        _ = tracker.update(level: 7, isDead: true, gameTime: 346)
+        #expect(tracker.isListDue)
+        _ = tracker.update(level: 7, isDead: false, gameTime: 347)
+        #expect(!tracker.isListDue)
+        // The choice still counts as made once the window closes.
+        #expect(tracker.update(level: 7, isDead: false, gameTime: 363) == nil)
+        #expect(tracker.update(level: 8, isDead: true, gameTime: 400) == nil)
+    }
+
+    @Test func furtherChoicesExtendTheList() {
+        var tracker = AugmentPickTracker()
+        _ = tracker.update(level: 3, isDead: false, gameTime: 1)
+        _ = tracker.update(level: 3, isDead: false, gameTime: 100)
+        _ = tracker.update(level: 10, isDead: true, gameTime: 400)
+        _ = tracker.update(level: 10, isDead: true, gameTime: 426)
+        #expect(!tracker.isListDue)
+        _ = tracker.update(level: 11, isDead: true, gameTime: 430) // reached while dead: back again
+        #expect(tracker.isListDue)
+        _ = tracker.update(level: 11, isDead: true, gameTime: 464)
+        #expect(tracker.isListDue)
+        _ = tracker.update(level: 11, isDead: true, gameTime: 465)
+        #expect(!tracker.isListDue)
+    }
+
+    @Test func clickingTheCardHidesTheListButKeepsTheChoicePending() {
+        var tracker = AugmentPickTracker()
+        _ = tracker.update(level: 3, isDead: false, gameTime: 1)
+        _ = tracker.update(level: 3, isDead: false, gameTime: 100)
+        #expect(tracker.update(level: 7, isDead: true, gameTime: 322)?.pick == 2)
+        tracker.cardClicked()
+        #expect(!tracker.isListDue)
+        #expect(tracker.update(level: 7, isDead: true, gameTime: 324)?.pick == 2)
+        #expect(!tracker.isListDue)
+        #expect(tracker.update(level: 7, isDead: false, gameTime: 340)?.pick == 2)
+        #expect(tracker.update(level: 7, isDead: false, gameTime: 356) == nil)
+        #expect(tracker.update(level: 11, isDead: true, gameTime: 500)?.pick == 3)
+        #expect(tracker.isListDue) // clicks of the last window do not count
+    }
+
+    @Test func eachWaitingChoiceNeedsItsOwnClick() {
+        var tracker = AugmentPickTracker()
+        _ = tracker.update(level: 3, isDead: false, gameTime: 1)
+        _ = tracker.update(level: 3, isDead: false, gameTime: 100)
+        #expect(tracker.update(level: 11, isDead: true, gameTime: 600)?.pick == 2)
+        tracker.cardClicked()
+        #expect(tracker.isListDue)
+        #expect(tracker.update(level: 11, isDead: true, gameTime: 601) == AugmentPickPrompt(
+            pick: 3, available: 3, total: 4
+        ))
+        tracker.cardClicked()
+        #expect(!tracker.isListDue)
+    }
+
+    @Test func choiceReachedAfterTheClickBringsTheListBack() {
+        var tracker = AugmentPickTracker()
+        _ = tracker.update(level: 3, isDead: false, gameTime: 1)
+        _ = tracker.update(level: 3, isDead: false, gameTime: 100)
+        _ = tracker.update(level: 10, isDead: true, gameTime: 400)
+        tracker.cardClicked()
+        #expect(tracker.update(level: 11, isDead: true, gameTime: 405)?.pick == 3)
+        #expect(tracker.isListDue)
+    }
 }

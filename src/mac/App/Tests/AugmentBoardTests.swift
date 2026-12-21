@@ -27,4 +27,79 @@ struct AugmentBoardTests {
         #expect(board.columns[1].entries.map(\.id) == [20])
         #expect(board.columns[1].entries[0].iconURL == iconOPGG)
     }
+
+    @Test func ownPicksOnlyReorderWithinATier() {
+        let stats = [(1, 0, 3.0), (2, 1, 3.0), (3, 1, 2.0), (4, 1, 1.0), (5, 5, 1.0)].map {
+            AugmentStat(id: $0.0, name: "\($0.0)", tier: $0.1, popularity: $0.2, rarity: .gold)
+        }
+        let board = AugmentBoard.make(championId: 1, stats: stats, catalog: [:])
+        let own = board.personalised(pickCounts: [4: 3, 3: 1, 5: 9, 99: 4])
+        #expect(own.columns[0].entries.map(\.id) == [1, 4, 3, 2, 5])
+        #expect(own.columns[0].entries.map(\.timesPicked) == [0, 3, 1, 0, 9])
+        // New counts replace the old ones instead of adding up.
+        #expect(own.personalised(pickCounts: [:]) == board)
+    }
+}
+
+struct AugmentLayoutTests {
+    /// 48 Prismatic, 79 Gold and 45 Silver augments, as in the live game of 2026-12-21.
+    private static func board(strong: [Int] = [26, 44, 22]) -> AugmentBoard {
+        let sizes: [(AugmentStat.Rarity, Int)] = [(.prismatic, 48), (.gold, 79), (.silver, 45)]
+        let stats = sizes.enumerated().flatMap { offset, size in
+            (0 ..< size.1).map { index in
+                AugmentStat(
+                    id: offset * 1000 + index, name: "\(index)", tier: index < strong[offset] ? 1 : 4,
+                    popularity: Double(100 - index), rarity: size.0
+                )
+            }
+        }
+        return AugmentBoard.make(championId: 13, stats: stats, catalog: [:])
+    }
+
+    private static func listed(_ layout: AugmentLayout, _ rarity: AugmentRarity) -> Int {
+        layout.columns.joined().filter { $0.rarity == rarity }.reduce(0) { $0 + $1.entries.count }
+    }
+
+    @Test func ultrawideGivesGoldTwoColumns() {
+        let layout = AugmentLayout.make(board: Self.board(), screen: CGSize(width: 3440, height: 1440))
+        #expect(layout.columns.map { $0.map(\.rarity) } == [[.prismatic], [.gold], [.gold], [.silver]])
+        #expect(Self.listed(layout, .gold) == 40)
+        #expect(Self.listed(layout, .prismatic) == 20)
+        #expect(!layout.isComplete)
+    }
+
+    @Test(arguments: [(3440.0, 1440.0), (2560, 1440), (1920, 1080), (5120, 1440)])
+    func staysClearOfTheCards(width: Double, height: Double) {
+        let layout = AugmentLayout.make(board: Self.board(), screen: CGSize(width: width, height: height))
+        let free = width / 2 - height * AugmentLayout.clearHalfWidth - AugmentLayout.gap
+        #expect(layout.width + 2 * SheetMetrics.margin <= free)
+    }
+
+    @Test func onlyClicksOnTheCardsCount() {
+        let screen = CGRect(x: 100, y: 50, width: 3440, height: 1440) // not at the origin: second display
+        func hit(_ horizontal: CGFloat, _ fromTop: CGFloat) -> Bool {
+            AugmentLayout.isOnCards(
+                CGPoint(x: screen.midX + horizontal * 1440, y: screen.maxY - fromTop * 1440), screen: screen
+            )
+        }
+        #expect(hit(0, 0.42) && hit(-0.45, 0.2) && hit(0.45, 0.5))
+        #expect(!hit(-0.55, 0.42)) // the list itself
+        #expect(!hit(0, 0.1) && !hit(0, 0.64) && !hit(0, 0.95)) // HUD, reroll row, ability bar
+    }
+
+    @Test func laptopStacksAllRaritiesInOneColumn() {
+        let layout = AugmentLayout.make(board: Self.board(), screen: CGSize(width: 1512, height: 982))
+        #expect(layout.columns.map { $0.map(\.rarity) } == [[.prismatic, .gold, .silver]])
+        #expect(AugmentRarity.allCases.allSatisfy { Self.listed(layout, $0) >= 5 })
+    }
+
+    @Test func weakAugmentsAreLeftOutAndTheListSaysSo() {
+        let layout = AugmentLayout.make(
+            board: Self.board(strong: [8, 12, 0]),
+            screen: CGSize(width: 3440, height: 1440)
+        )
+        #expect(layout.isComplete)
+        #expect(Self.listed(layout, .gold) == 12)
+        #expect(Self.listed(layout, .silver) == 3) // none is strong: the best few instead of nothing
+    }
 }

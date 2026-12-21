@@ -32,8 +32,20 @@ public struct AugmentPickTracker: Equatable, Sendable {
     public static let respawnGrace: Double = 15
     /// Shorter shop windows leave the choice pending.
     public static let minimumWindow: Double = 5
+    /// Seconds the list stays up for one choice. Nothing reports a pick, so without a limit the list
+    /// would stay for the whole shop window (34–55 s per death, live 2026-12-21).
+    public static let displayTime: Double = 25
+    /// Extra seconds for each further choice waiting in the same window.
+    public static let displayTimePerExtraPick: Double = 10
+
+    /// Whether the list should still be up for the current prompt. Display only: a choice whose time
+    /// ran out stays pending until its shop window closes.
+    public private(set) var isListDue = false
 
     private var covered = 0
+    /// Choices waiting in the current shop window, and how many cards were clicked in it.
+    private var waiting = 0
+    private var clicked = 0
     private var wasDead = false
     private var respawnedAt: Double?
     /// Game time each choice (1-based) was first shown in the current shop window.
@@ -41,6 +53,15 @@ public struct AugmentPickTracker: Equatable, Sendable {
     private var started = false
 
     public init() {}
+
+    /// The player clicked a selection card: with one choice waiting the list is done, with several the
+    /// next three cards come up. Display only – the click may have been for a Stat Anvil shard, so the
+    /// choice itself stays pending until its shop window closes.
+    public mutating func cardClicked() {
+        guard isListDue else { return }
+        clicked += 1
+        isListDue = clicked < waiting
+    }
 
     /// Feed every Live Client snapshot; returns the prompt to show, nil to hide.
     public mutating func update(level: Int, isDead: Bool, gameTime: Double) -> AugmentPickPrompt? {
@@ -65,11 +86,20 @@ public struct AugmentPickTracker: Equatable, Sendable {
                 covered += 1
             }
             shownSince = [:]
+            clicked = 0
         }
-        guard canShop, available > covered else { return nil }
+        guard canShop, available > covered else {
+            isListDue = false
+            return nil
+        }
         for pick in covered + 1 ... available where shownSince[pick] == nil {
             shownSince[pick] = gameTime
         }
-        return AugmentPickPrompt(pick: covered + 1, available: available, total: Self.pickLevels.count)
+        // Counted from the latest choice: one reached while dead brings the list back.
+        waiting = available - covered
+        let limit = Self.displayTime + Double(waiting - 1) * Self.displayTimePerExtraPick
+        isListDue = clicked < waiting && gameTime - (shownSince.values.max() ?? gameTime) < limit
+        let pick = min(covered + 1 + clicked, available)
+        return AugmentPickPrompt(pick: pick, available: available, total: Self.pickLevels.count)
     }
 }

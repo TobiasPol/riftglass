@@ -47,6 +47,8 @@ final class InGameCoordinator {
     /// ⌥A state for the augment overlay, reset every game.
     @ObservationIgnored var augmentOverride = AugmentOverride.auto
     @ObservationIgnored var augmentPanel: OverlayPanel?
+    /// Runs only while the augment list waits for a card click.
+    @ObservationIgnored let cardClicks = ClickMonitor()
     @ObservationIgnored var augmentTask: Task<Void, Never>?
     /// Failed OP.GG loads this game; bounds the retries (`loadAugmentBoardIfNeeded`).
     @ObservationIgnored var augmentLoadFailures = 0
@@ -193,6 +195,7 @@ final class InGameCoordinator {
             tabPanel?.dismiss()
             return
         }
+        adaptAugmentBoard()
         if tabPanel == nil {
             tabPanel = OverlayPanel(rootView: TabOverlayView(coordinator: self))
         }

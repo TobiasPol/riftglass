@@ -18,18 +18,26 @@ public enum AugmentRarity: String, CaseIterable, Codable, Sendable {
     }
 }
 
-/// Static augment data: localized name, rarity and icon.
+/// Riot's own category of an augment, as far as a build tells them apart.
+public enum AugmentTrait: String, Codable, Sendable {
+    case damage = "kDamage"
+    case resilience = "kResilience"
+}
+
+/// Static augment data: localized name, rarity, icon and category.
 public struct AugmentInfo: Equatable, Sendable {
     public let id: Int
     public let name: String
     public let rarity: AugmentRarity
     public let iconURL: URL?
+    public let traits: Set<AugmentTrait>
 
-    public init(id: Int, name: String, rarity: AugmentRarity, iconURL: URL?) {
+    public init(id: Int, name: String, rarity: AugmentRarity, iconURL: URL?, traits: Set<AugmentTrait> = []) {
         self.id = id
         self.name = name
         self.rarity = rarity
         self.iconURL = iconURL
+        self.traits = traits
     }
 }
 
@@ -89,14 +97,17 @@ public actor AugmentCatalog {
     static func parse(_ data: Data) throws -> [Int: AugmentInfo] {
         let raw = try JSONDecoder().decode([RawAugment].self, from: data)
         let infos = raw.compactMap { entry -> AugmentInfo? in
-            guard let id = entry.id, let name = entry.nameTRA, !name.isEmpty,
+            guard let id = entry.id, let name = entry.nameTRA,
+                  // Riot names one augment "'   '" – without the entry OP.GG's name is used.
+                  name.contains(where: \.isLetter),
                   let rarity = entry.rarity.flatMap(AugmentRarity.init(communityDragon:))
             else { return nil }
             return AugmentInfo(
                 id: id,
                 name: name,
                 rarity: rarity,
-                iconURL: entry.augmentSmallIconPath.flatMap(iconURL(forGamePath:))
+                iconURL: entry.augmentSmallIconPath.flatMap(iconURL(forGamePath:)),
+                traits: Set((entry.augmentDisplayTags ?? []).compactMap(AugmentTrait.init))
             )
         }
         // Never let a file in another shape replace a usable copy.
@@ -144,4 +155,5 @@ private struct RawAugment: Decodable {
     let nameTRA: String?
     let augmentSmallIconPath: String?
     let rarity: String?
+    let augmentDisplayTags: [String]?
 }
