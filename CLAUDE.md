@@ -1,19 +1,11 @@
 # Riftglass
 
-## Overview
 Native macOS companion app for League of Legends (Blitz.gg/OP.GG-like, within Riot's rules). Reads only
 local Riot APIs (LCU, Live Client Data API on 2999). Plan: `docs/PLAN.md`; verified facts about the real
 client: `docs/SPIKE.md` – trust SPIKE.md over community docs.
 
-## Tech Stack
-- Language: Swift 6 (language mode 6, strict concurrency), macOS 14+, arm64
-- UI: SwiftUI for content, AppKit `NSPanel` for windows
-- Project: XcodeGen (`src/mac/project.yml`) + four local Swift packages
-- Tests: Swift Testing (`import Testing`), fixtures in `tests/fixtures`
-- Build data: OP.GG only – public MCP API; Mayhem augment tiers from the public op.gg champion page
-  (no backend, no Riot API key, no Riot/LCU recommendations)
-- Updates: Sparkle 2 (EdDSA, appcast.xml in repo); distribution: notarized DMG via scripts/release.sh
-- Database: none
+macOS 14+ on arm64, Swift 6 with strict concurrency. There is no backend and no Riot API key.
+`docs/ARCHITECTURE.md` describes the packages.
 
 ## Commands
 - `scripts/build.sh` — generate Xcode project + build app (signed; add `CODE_SIGNING_ALLOWED=NO` unsigned)
@@ -23,15 +15,7 @@ client: `docs/SPIKE.md` – trust SPIKE.md over community docs.
 - `scripts/release.sh <version>` — Developer ID build, notarize, DMG, appcast (see docs/RELEASING.md)
 - `scripts/spike/*.sh` — need a running League client; never print tokens
 
-## Architecture
-See `docs/ARCHITECTURE.md`. LeagueKit = client detection/LCU/state machine/import logic (pure, tested);
-DataKit = Data Dragon + icons; StatsKit = build providers; OverlayKit = panels/docking; App = wiring + UI.
-
-## Environment Variables
-None. Release script uses `NOTARY_PROFILE` (default `riftglass`, a notarytool keychain profile).
-
 ## Rules
-- Max 300 lines per file, 50 per function (SwiftLint enforces).
 - Never log or persist LCU tokens; `--riotgamesapi-settings` contains foreign tokens – never read it.
 - Import only touches Riftglass-owned data: rune pages named `Riftglass…`, item sets with uid prefix
   `52494654-474c-4153-53`. `DELETE /lol-perks/v1/pages` only with an ID.
