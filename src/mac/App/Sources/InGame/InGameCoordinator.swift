@@ -47,6 +47,8 @@ final class InGameCoordinator {
     /// ⌥A state for the augment overlay, reset every game.
     @ObservationIgnored var augmentOverride = AugmentOverride.auto
     @ObservationIgnored var augmentPanel: OverlayPanel?
+    /// Runs only while the augment list waits for a card click.
+    @ObservationIgnored let cardClicks = ClickMonitor()
     @ObservationIgnored var augmentTask: Task<Void, Never>?
     /// Failed OP.GG loads this game; bounds the retries (`loadAugmentBoardIfNeeded`).
     @ObservationIgnored var augmentLoadFailures = 0
@@ -94,6 +96,9 @@ final class InGameCoordinator {
             lastGame = summary
             settings.recordGame(summary)
         }
+        // First: hiding the augment list brings the skill pill back for a current snapshot, and after the
+        // game nothing would ever hide it again.
+        snapshot = nil
         pollTask?.cancel()
         pollTask = nil
         let client = liveClient
@@ -110,13 +115,13 @@ final class InGameCoordinator {
         resetSkills()
         resetAugments()
         isTabHeld = false
-        snapshot = nil
         logger.info("Game ended")
     }
 
     // MARK: - Snapshots
 
     private func handle(_ snapshot: LiveGameSnapshot) {
+        guard isRunning else { return } // already on its way when the game ended
         if self.snapshot == nil {
             let region = settings.effectiveRegion ?? "nil"
             logger.notice("""
@@ -190,6 +195,7 @@ final class InGameCoordinator {
             tabPanel?.dismiss()
             return
         }
+        adaptAugmentBoard()
         if tabPanel == nil {
             tabPanel = OverlayPanel(rootView: TabOverlayView(coordinator: self))
         }

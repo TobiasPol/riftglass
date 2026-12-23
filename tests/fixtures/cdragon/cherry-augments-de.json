@@ -6,7 +6,10 @@
   "simpleNameTRA": "",
   "summaryDescription": "",
   "augmentSmallIconPath": "/lol-game-data/assets/ASSETS/UX/Cherry/Augments/Icons/ADAPt_small.png",
-  "rarity": "kSilver"
+  "rarity": "kSilver",
+  "augmentDisplayTags": [
+   "kGeneral"
+  ]
  },
  {
   "id": 1004,
@@ -15,7 +18,10 @@
   "simpleNameTRA": "",
   "summaryDescription": "",
   "augmentSmallIconPath": "/lol-game-data/assets/ASSETS/UX/Cherry/Augments/Icons/BackToBasics_small.png",
-  "rarity": "kPrismatic"
+  "rarity": "kPrismatic",
+  "augmentDisplayTags": [
+   "kGeneral"
+  ]
  },
  {
   "id": 1323,
@@ -24,7 +30,10 @@
   "simpleNameTRA": "",
   "summaryDescription": "",
   "augmentSmallIconPath": "/lol-game-data/assets/ASSETS/UX/Kiwi/Augments/Icons/Cruelty_small.png",
-  "rarity": "kPrismatic"
+  "rarity": "kPrismatic",
+  "augmentDisplayTags": [
+   "kDamage"
+  ]
  },
  {
   "id": 1026,
@@ -33,7 +42,10 @@
   "simpleNameTRA": "",
   "summaryDescription": "",
   "augmentSmallIconPath": "/lol-game-data/assets/ASSETS/UX/Cherry/Augments/Icons/DontBlink_small.png",
-  "rarity": "kSilver"
+  "rarity": "kSilver",
+  "augmentDisplayTags": [
+   "kDamage"
+  ]
  },
  {
   "id": 1389,
@@ -42,7 +54,10 @@
   "simpleNameTRA": "",
   "summaryDescription": "",
   "augmentSmallIconPath": "/lol-game-data/assets/ASSETS/UX/Kiwi/Augments/Icons/HandofBaron_small.png",
-  "rarity": "kPrismatic"
+  "rarity": "kPrismatic",
+  "augmentDisplayTags": [
+   "kUtility"
+  ]
  },
  {
   "id": 2123,
@@ -51,7 +66,10 @@
   "simpleNameTRA": "",
   "summaryDescription": "",
   "augmentSmallIconPath": "/lol-game-data/assets/ASSETS/UX/Kiwi/Augments/Icons/GenericAbilityAugmentIcon_Prismatic.png",
-  "rarity": "kPrismatic"
+  "rarity": "kPrismatic",
+  "augmentDisplayTags": [
+   "kUtility"
+  ]
  },
  {
   "id": 341,
@@ -60,7 +78,10 @@
   "simpleNameTRA": "",
   "summaryDescription": "",
   "augmentSmallIconPath": "/lol-game-data/assets/ASSETS/UX/Cherry/Augments/Icons/Crafting_Slot_small.png",
-  "rarity": "kEventChoice"
+  "rarity": "kEventChoice",
+  "augmentDisplayTags": [
+   "kUtility"
+  ]
  },
  {
   "id": 1141,
@@ -69,7 +90,11 @@
   "simpleNameTRA": "",
   "summaryDescription": "",
   "augmentSmallIconPath": "/lol-game-data/assets/ASSETS/UX/Cherry/Augments/Icons/AllForYou_small.png",
-  "rarity": "kGold"
+  "rarity": "kGold",
+  "augmentDisplayTags": [
+   "kResilience",
+   "kAlly"
+  ]
  },
  {
   "id": 1002,
@@ -78,6 +103,10 @@
   "simpleNameTRA": "",
   "summaryDescription": "",
   "augmentSmallIconPath": "/lol-game-data/assets/ASSETS/UX/Cherry/Augments/Icons/ApexInventor_small.png",
-  "rarity": "kGold"
+  "rarity": "kGold",
+  "augmentDisplayTags": [
+   "kSpeed",
+   "kUtility"
+  ]
  }
 ]

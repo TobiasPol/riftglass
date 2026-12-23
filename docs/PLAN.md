@@ -337,6 +337,10 @@ Roadmap-Punkt 3 aus §11.5, **ohne** Bildschirmaufnahme. Fakten: docs/SPIKE.md (
 - **Ranking:** OP.GGs eigene Tierliste von der Champion-Seite (`OPGGAugmentPage`): Tier 0 = S … 5, darin
   nach Beliebtheit. Das frühere `AugmentRanking` über `performance` aus dem MCP-Tool ist entfernt – das Tool
   liefert nur Tier 3–5, das Ergebnis war für jeden Champion dasselbe (SPIKE.md).
+- **Nachtrag 2026-12-21 (Feedback aus einem Live-Spiel):** 4 von 79 Gold-Augments trafen nur 15 % der Angebote →
+  alle Augments bis Tier 2, so viele neben die Karten passen (`AugmentLayout`, 3440×1440: 4 Spalten); Liste nach
+  dem Klick auf eine Karte weg, spätestens nach 45 s ohne Reroll; eigene Picks aus dem Match-Verlauf und die
+  eigenen Items im Spiel ordnen innerhalb eines Tiers (`BuildFocus`).
 - **Runen:** in Mayhem deaktiviert → `GameMode.aramMayhem.usesRunePages = false` (kein Runen-Import mehr).
 - **Nicht in v7:** angebotene Karten erkennen (OCR/ScreenCaptureKit – Policy-Frage, COMPLIANCE.md);
   gewählte Augments nach dem Spiel (LCU-EOG-Daten, Spike nötig); aktiver Headliner (26.21) und Augment-

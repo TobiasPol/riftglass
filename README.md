@@ -21,6 +21,7 @@ reading. It lives in your menu bar and uses close to 0 % CPU while League is clo
 - **Pick options** until you lock in, each with its reasons: lane strength, head-to-head against your
   (likely) lane opponent, duo synergy with your teammates, what your team lacks (magic/physical damage,
   frontline) and your own champion mastery. After the lock-in: your champion's duo win rate with each ally.
+- **ARAM bench**: OP.GG's ARAM tier and win rate for your champion and every champion on the bench.
 - A **matchup briefing**: your likely lane opponent with your head-to-head win rate, lane advantage and
   a tip; both teams' physical/magic damage split and frontline.
 - One click imports runes, spells and an item set. Riftglass only replaces **its own** rune page
@@ -33,11 +34,13 @@ reading. It lives in your menu bar and uses close to 0 % CPU while League is clo
 - A **skill-point hint** above the ability bar whenever you can level an ability, following OP.GG's
   most common skill order.
 - **ARAM: Mayhem**: whenever an augment choice is open (game start, then levels 7, 11 and 15 while dead
-  or in the fountain), your champion's strong augments per rarity appear left of the selection cards.
+  or in the fountain), your champion's strong augments per rarity appear left of the selection cards – as many as fit on
+  your screen, ordered within each tier by what goes with your current items and what you took in recent games.
   <kbd>⌥A</kbd> hides the list until the next choice or shows it any time.
 - Optional, off by default: an item-gold estimate per lane, calculated from visible items only.
 
-**After the game**, the menu bar shows a short summary of your last game.
+**After the game**, the menu bar shows a short summary of your last game and your averages over the
+recent ones.
 
 ## Install
 
@@ -45,7 +48,8 @@ reading. It lives in your menu bar and uses close to 0 % CPU while League is clo
    It is signed with a Developer ID and notarized by Apple.
 2. Drag Riftglass to Applications and start it. A ◆ appears in the menu bar.
 3. For the Tab overlay and <kbd>⌥A</kbd>, grant **Input Monitoring** when asked, then restart Riftglass.
-   Riftglass only *listens* for these keys and never changes or sends input.
+   Riftglass only *listens* for these keys and never changes or sends input. In ARAM: Mayhem it also notices a
+   click on an augment card while the augment list is open, to hide the list; this needs no permission.
 
 Riftglass is in **English and German** and follows your macOS language; champion, item and augment
 names use the same language. To pick one for Riftglass only: System Settings → General → Language &
@@ -66,7 +70,7 @@ Requirements: macOS 14 or later, Apple Silicon.
 | Your champion mastery | League client API (LCU, `127.0.0.1`) | no |
 | ARAM: Mayhem augment tiers | OP.GG champion page (`op.gg`, at most one answered request per champion in 6 h) | champion only |
 | Ranks | OP.GG public MCP API | Riot IDs of the players in your game (can be turned off) |
-| Icons, item data | Riot Data Dragon CDN | no personal data |
+| Icons, artwork, item data | Riot Data Dragon CDN | no personal data |
 
 There is no telemetry, no account and no backend. Details: [PRIVACY.md](PRIVACY.md).
 Build and rank data © OP.GG. Riftglass is not affiliated with OP.GG.
@@ -82,6 +86,7 @@ nothing the player cannot see in game. See [docs/COMPLIANCE.md](docs/COMPLIANCE.
 brew install xcodegen swiftlint swiftformat pre-commit jq
 scripts/bootstrap.sh                          # .env, pre-commit, Xcode project
 scripts/test.sh                               # unit tests of all packages
+scripts/test-app.sh                           # unit tests of the app target
 scripts/build.sh CODE_SIGNING_ALLOWED=NO      # unsigned debug build
 ```
 

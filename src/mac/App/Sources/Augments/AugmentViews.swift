@@ -3,12 +3,12 @@ import LeagueKit
 import StatsKit
 import SwiftUI
 
-/// Shown left of League's selection cards while an augment choice is likely open
-/// (`AugmentPickTracker`) or pinned with ⌥A – one narrow column, rarities stacked, so it fits beside
-/// the cards also on 16:10. Static OP.GG tier list only – the offered cards are not read; several
-/// options per rarity, no win rates (Riot policy, docs/COMPLIANCE.md).
+/// Shown left of League's selection cards for a while after an augment choice came up
+/// (`AugmentPickTracker`) or pinned with ⌥A – made for looking up the three offered cards, so it lists
+/// as many augments as fit beside them (`AugmentLayout`). OP.GG tier list only – the offered cards are
+/// not read; many options per rarity, no win rates (Riot policy, docs/COMPLIANCE.md).
 struct AugmentOverlayView: View {
-    let board: AugmentBoard
+    let layout: AugmentLayout
     /// Nil when pinned with the toggle shortcut without a pending choice.
     let prompt: AugmentPickPrompt?
     let icons: IconCache
@@ -17,40 +17,65 @@ struct AugmentOverlayView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             header
-            ForEach(board.columns) { column in
-                RarityLabel(rarity: column.rarity).padding(.top, 4)
-                ForEach(column.entries.prefix(4)) { entry in
+            HStack(alignment: .top, spacing: AugmentLayout.gutter) {
+                ForEach(layout.columns.indices, id: \.self) { index in
+                    column(layout.columns[index]).frame(width: layout.columnWidth, alignment: .leading)
+                }
+            }
+            footnote.font(.note).foregroundStyle(Palette.tertiaryText).padding(.top, 4)
+        }
+        .frame(width: layout.width, alignment: .leading)
+        .padding(SheetMetrics.margin)
+        .sheet()
+    }
+
+    private func column(_ sections: [AugmentLayout.Section]) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ForEach(sections) { section in
+                RarityLabel(rarity: section.rarity)
+                    .opacity(section.continues ? 0 : 1)
+                    .accessibilityHidden(section.continues)
+                    .padding(.top, 5)
+                ForEach(section.entries) { entry in
                     AugmentRow(entry: entry, icons: icons, iconSize: 20)
                 }
             }
-            Text("OP.GG tier list · \(shortcutLabel) hides")
-                .font(.system(size: 9)).foregroundStyle(Palette.tertiaryText)
-                .padding(.top, 2)
         }
-        .padding(12)
-        .frame(width: 250)
-        .background(Palette.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.hairline))
-        .foregroundStyle(Palette.text)
-        .environment(\.colorScheme, .dark)
+    }
+
+    private var footnote: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if layout.isComplete {
+                Text("Not listed: OP.GG tier 3 to 5")
+            }
+            if layout.lists(where: { $0.fit != .none }) {
+                Text("◆ goes with your items or planned build")
+            }
+            if layout.lists(where: { $0.timesPicked > 0 }) {
+                Text("2×: you took it in 2 recent games")
+            }
+            Text("OP.GG tier list, \(shortcutLabel) hides it")
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
             if let prompt {
-                Text("Augment choice \(prompt.pick)/\(prompt.total)").font(.system(size: 13, weight: .semibold))
+                Text("Augment choice \(prompt.pick)/\(prompt.total)").font(.name(18))
                 if prompt.available > prompt.pick {
                     Text("+\(prompt.available - prompt.pick) pending")
-                        .font(.system(size: 10)).foregroundStyle(Palette.accent)
+                        .font(.label).foregroundStyle(Palette.facet)
                 }
             } else {
-                Text("Strong augments").font(.system(size: 13, weight: .semibold))
+                Text("Strong augments").font(.name(18))
             }
         }
     }
 }
 
-/// Icon, OP.GG tier and name of one augment.
+/// Icon, OP.GG tier and name of one augment, whether it goes with the build, and how often the
+/// player took it recently.
 struct AugmentRow: View {
     let entry: AugmentBoard.Entry
     let icons: IconCache
@@ -62,9 +87,20 @@ struct AugmentRow: View {
                 IconView(url: url, icons: icons, size: iconSize)
             }
             TierBadge(stat: entry.stat)
-            Text(entry.name).font(.system(size: 11)).lineLimit(1)
+            Text(entry.name).font(.reading).lineLimit(1)
+            if entry.fit != .none {
+                Text(verbatim: "◆")
+                    .font(.note).foregroundStyle(Palette.favour).fixedSize()
+                    .accessibilityLabel(Text("Goes with your build"))
+            }
             Spacer(minLength: 0)
+            if entry.timesPicked > 0 {
+                Text(verbatim: "\(entry.timesPicked)×")
+                    .font(.figure(13)).foregroundStyle(Palette.facet)
+                    .accessibilityLabel(Text("Taken in \(entry.timesPicked) recent games"))
+            }
         }
+        .frame(height: 20)
     }
 }
 
@@ -94,10 +130,7 @@ struct RarityLabel: View {
     let rarity: AugmentRarity
 
     var body: some View {
-        Text(title.uppercased())
-            .font(.system(size: 9, weight: .bold))
-            .tracking(0.6)
-            .foregroundStyle(color)
+        Text(title).font(.name(14)).foregroundStyle(color)
     }
 
     private var title: String {
@@ -123,20 +156,20 @@ struct TierBadge: View {
 
     var body: some View {
         Text(stat.tierLabel)
-            .font(.system(size: 10, weight: .heavy, design: .rounded))
-            .frame(width: 16, height: 16)
-            .background(color.opacity(0.9), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-            .foregroundStyle(Color.black)
+            .font(.figure(13))
+            .frame(width: 18, height: 18)
+            .background(fill, in: RoundedRectangle(cornerRadius: 3))
+            .foregroundStyle(stat.tier <= 1 ? Palette.onFacet : Palette.text)
             .help(String(localized: "OP.GG tier"))
     }
 
-    private var color: Color {
+    /// One ramp from the brightest facet into the sheet: brighter is stronger.
+    private var fill: Color {
         switch stat.tier {
-        case ...0: Palette.accent
-        case 1: Palette.positive
-        case 2: Color.white.opacity(0.7)
-        case 3: Color.white.opacity(0.5)
-        default: Color.white.opacity(0.3)
+        case ...0: Palette.facet
+        case 1: Palette.favour
+        case 2: Color(red: 0.180, green: 0.443, blue: 0.522)
+        default: Palette.raised
         }
     }
 }
@@ -147,29 +180,14 @@ struct AugmentsCard: View {
     let icons: IconCache
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Strong augments").font(.system(size: 13, weight: .semibold))
-                Spacer()
-                Text("Data: OP.GG").font(.system(size: 10, weight: .medium)).foregroundStyle(Palette.secondaryText)
-            }
+        SheetSection("Strong augments") {
             ForEach(board.columns) { column in
                 RarityLabel(rarity: column.rarity).padding(.top, 2)
-                ForEach(column.entries.prefix(3)) { entry in
-                    HStack(spacing: 6) {
-                        if let url = entry.iconURL {
-                            IconView(url: url, icons: icons, size: 16)
-                        }
-                        TierBadge(stat: entry.stat)
-                        Text(entry.name).font(.system(size: 11)).lineLimit(1)
-                    }
+                ForEach(column.entries.prefix(5)) { entry in
+                    AugmentRow(entry: entry, icons: icons, iconSize: 20)
                 }
             }
-            Text("Runes are disabled in Mayhem. In game the list appears at every augment choice.")
-                .font(.system(size: 9)).foregroundStyle(Palette.tertiaryText)
-                .fixedSize(horizontal: false, vertical: true)
+            SheetNote("Runes are disabled in Mayhem. In game the list appears at every augment choice.")
         }
-        .padding(10)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }

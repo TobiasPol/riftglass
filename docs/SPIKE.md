@@ -146,7 +146,10 @@ Skripte: `13-liveclient.sh`, `14-game-session.sh`, `15-recommendations.sh`, `08-
 | OP.GG Augments (MCP) | `lol_list_aram_augments(champion_id)` → `Augment(id,name,tier,performance,popular)`. **Unbrauchbar (verifiziert 2026-11-15, 10 Champions):** liefert nur `tier` 3–5 („Only tier 3 or higher“), also genau die schlechtesten drei Stufen – Garen: 127 von 224 Augments, 0 Überschneidung mit OP.GGs Tier 0–2 (Spin To Win, Vulnerability …). Ein Ranking nach `performance` über diesen Rest ergab für jeden Champion dieselben generischen Augments (Hand of Baron 10/10, Stats!, Salvation, Omni Soul). `popular` ist **kein Pick-Anteil** (Web-Werte bis 3,46), `performance` 0–170 mit Ausreißern bei ~0 Picks. Das Fehlende lässt sich nicht als Komplement herleiten (OP.GG listet nicht jedes Augment für jeden Champion → ~50 % falsch). **Keine Siegquote** (Riot verbietet Augment-Winrates) |
 | OP.GG Augments (Seite) | `https://op.gg/lol/modes/aram-mayhem/<championId>/augments` – numerische ID statt Slug funktioniert (62 ≙ `monkeyking`; `wukong` → 404), User-Agent `Riftglass` → 200, ~900 KB. Next.js-Flight-Chunks `self.__next_f.push([1,"…"])`, zusammengesetzt mit `{"data":[{"id","tier","performance","popular","name","key","smallIcon","largeIcon","rarity","desc","tooltip"}]}` (die Zeile kann über mehrere Chunks gehen). `tier` 0 = S … 5; Reihenfolge der Seite = Tier, dann `popular` absteigend. `rarity` 1/4/8 = Silber/Gold/Prismatisch (deckt sich mit CommunityDragon); `name`/`rarity` = `null` bei entfernten Augments. IDs = CommunityDragon. Fixture (gekürzt) `opgg/garen-mayhem-augments-page.html` |
 | Augment-Metadaten | CommunityDragon `…/global/<locale>/v1/cherry-augments.json` (Arena + Mayhem): `id`, `nameTRA` (lokalisiert, de_de ≠ OP.GG-Englisch), `rarity` `kSilver/kGold/kPrismatic/kEventChoice`, `augmentSmallIconPath` → kleingeschrieben unter `global/default/` (HTTP 200). Fixture `cdragon/cherry-augments-de.json` (gekürzt) |
-| ARAM: Mayhem Regeln | Riot-Support: „Rune settings are disabled in Mayhem“, kein Exhaust; erstes Augment zu Spielbeginn (Stufe 3), weitere bei 7/11/15; Wahl nur tot/im Brunnen. Ein Angebot = 3 Augments einer Seltenheit, 1 Reroll. Weder LCU noch Live Client liefern angebotene oder gewählte Augments |
+| Augment-Kategorien | `cherry-augments.json` → `augmentDisplayTags` (verifiziert 2026-12-21): `kDamage`, `kUtility`, `kResilience`, `kGeneral`, `kSpeed`, …; 13 von 257 Mayhem-Augments ohne. Nur Schaden/Widerstand trennen Builds |
+| ARAM: Mayhem Regeln | Riot-Support: „Rune settings are disabled in Mayhem“, kein Exhaust; erstes Augment zu Spielbeginn (Stufe 3), weitere bei 7/11/15; Wahl nur tot/im Brunnen. Ein Angebot = 3 Augments einer Seltenheit, 1 Reroll. Weder LCU noch Live Client liefern **während des Spiels** angebotene oder gewählte Augments |
+| Gewählte Augments nach dem Spiel | **Verifiziert 2026-12-21** (18 Mayhem-Spiele): `GET /lol-match-history/v1/products/lol/current-summoner/matches?begIndex=0&endIndex=19` → `games.games[]`, neuestes zuerst, je Spiel nur der eigene Eintrag in `participants`; `stats.playerAugment1…6` = IDs wie in CommunityDragon/OP.GG, 0 = leer. Teils 5–6 Einträge, auch solche ohne Namen (keine Wahl) → gegen die Augment-Liste des Champions abgleichen. `eog-stats-block` antwortet zurück in der Lobby mit 404. Fixture `lcu/match-history.json` (gekürzt) |
+| ARAM-Bank | **Verifiziert 2026-12-21:** `benchEnabled: true`, `benchChampions: [{championId, isPriority}]`, bis zu 6, aktualisiert sich bei jedem Tausch |
 | OP.GG Skill-Order | `data.skills.order` = 15 Schritte (Stufe 1–15), `data.skill_masteries` = Max-Reihenfolge |
 | Live Client Fähigkeiten | `activeplayer.abilities.{Q,W,E,R}.abilityLevel` (Fixture `liveclient/activeplayer.json`) |
 
@@ -180,7 +183,8 @@ Skripte: `13-liveclient.sh`, `14-game-session.sh`, `15-recommendations.sh`, `08-
 - Live-Client-`gameMode` im Spiel für Arena (`CHERRY`?) – in der Lobby bestätigt, im Spiel offen.
 - ~~Mayhem live~~ → **bestätigt 2026-11-07** (27-min-Spiel, 3440×1440, Telemetrie + Screenshots): Live-Client
   `gameMode "KIWI"`, `mapNumber 12`; `allPlayers[].isDead`/`respawnTimer` zuverlässig; `allgamedata` hat
-  **keine Augment-Felder**, Events nur Kills/Türme/Inhibs. Die Auswahlkarten (3 Karten + Reroll) liegen
+  **keine Augment-Felder**, Events nur Kills/Türme/Inhibs. Die Auswahlkarten (3 Karten, je ein Reroll-Button darunter bei
+  70–72 % der Höhe, live 2026-12-22) liegen
   mittig bei ±0,49 × Höhe um die Bildmitte, oben ab 18 % der Höhe, Mitte bei 42 % → ein Panel oben mittig
   verdeckt die mittlere Karte; links der Karten ist frei. Darunter erscheint ein Tooltip der Karte (73–86 %
   der Höhe), wo der Skill-Hinweis (20 % über unten) liegt. Dieselbe Karten-UI zeigt auch **„Stat Anvil“-
@@ -223,6 +227,25 @@ Skripte: `13-liveclient.sh`, `14-game-session.sh`, `15-recommendations.sh`, `08-
   entfernt (`LEE_SIN`, `WUKONG`, `DR_MUNDO`, `KOGMAW`, `NUNU_WILLUMP`, `JARVAN_IV`, `RENATA_GLASC`).
   Fixture: `leesin-jungle-mid-synergies.json`.
 - `lol_get_lane_matchup_guide` enthält das Duell auch für beliebige Paare → Head-to-Head der Pick-Optionen.
+- **Korrektur 2026-12-21:** auch `lol_get_lane_matchup_guide` lehnt Data-Dragon-Keys mehrteiliger Namen ab
+  („Invalid position or champion specified“). Geprüft: alle 12 betroffenen Champions (Aurelion Sol, Dr. Mundo,
+  Jarvan IV, Lee Sin, Master Yi, Miss Fortune, Wukong, Nunu, Renata, Tahm Kench, Twisted Fate, Xin Zhao) mit Key
+  → Fehler, mit der Schreibweise von oben → ok. Apostroph-Namen (`KOGMAW`, `KSANTE`, …) funktionieren
+  zusammengeschrieben; Vel'Koz blieb ungeprüft (HTTP 503). `ChampionRef.opggName` leitet die Schreibweise aus dem
+  Namen ab; das stimmt für alle 173 Champions in Data Dragon 16.24.1, `en_US` und `de_DE`.
+- OP.GG antwortet nach wenigen Anfragen in Folge zeitweise mit HTTP 503 → `ResponseCache` pausiert 30 s.
+
+### Items, die sich verwandeln (Data Dragon 16.24.1, 2026-12-21)
+- `specialRecipe` verweist auf das Ausgangs-Item: Muramana 3042 ← 3004, Seraph's 3040 ← 3003, Fimbulwinter
+  3121 ← 3119, Diadem of Songs 2530 ← 2526, Runic Compass 3866 ← 3865 …; ohne `from`, `gold.purchasable` = false.
+  Ausnahme: Prowler's Claw 446693 hat `specialRecipe`, ist aber kaufbar.
+- Verbesserte Boots (3168, 3170–3176) haben das Tier-2-Paar in `from`.
+- OP.GG nennt in Builds die verwandelte Form und die Tear einzeln: Ezreal ADC Core `[3070, 3078, 3042, 3161]`.
+
+### ARAM-Bank (nicht live bestätigt)
+- Alle Aufnahmen haben `benchChampions: []`. Die Form der Einträge (`{championId, isPriority}`) ist angenommen;
+  `ChampSelectBench` liest sie tolerant, eine andere Form blendet nur die Karte aus. Offen: Aufnahme aus einem
+  echten ARAM-Champ-Select.
 
 ### Live bestätigt (2026-11-16, Client, `18-mastery.sh`, außerhalb des Champ Selects)
 - `GET /lol-champion-mastery/v1/local-player/champion-mastery` → HTTP 200, Array mit einem Eintrag pro

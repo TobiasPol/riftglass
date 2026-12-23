@@ -11,7 +11,7 @@ struct InsightRow<Content: View>: View {
 
     var body: some View {
         HStack(alignment: topAligned ? .top : .center, spacing: 6) {
-            Text(title).font(.system(size: 10)).foregroundStyle(Palette.secondaryText)
+            Text(title).font(.label).foregroundStyle(Palette.secondaryText)
                 .frame(width: InsightRowMetrics.captionWidth, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, topAligned ? 2 : 0)
@@ -22,8 +22,8 @@ struct InsightRow<Content: View>: View {
 }
 
 enum InsightRowMetrics {
-    /// Fits "Schwach gegen" and "Max-Reihenfolge" at 10 pt on two lines at most.
-    static let captionWidth: CGFloat = 64
+    /// Fits "Schwach gegen" and "Max-Reihenfolge" at 11 pt on two lines at most.
+    static let captionWidth: CGFloat = 72
 }
 
 /// A key as on the keyboard: Q, W, E, R – or a summoner spell / basic attack in a combo.
@@ -37,23 +37,12 @@ struct Keycap: View {
 
     var body: some View {
         Text(verbatim: label)
-            .font(.system(size: label.count > 1 ? 9 : 10, weight: .bold, design: .rounded))
+            .font(.figure(label.count > 1 ? 10 : 12))
             .foregroundStyle(isBasicAttack ? Palette.secondaryText : Palette.text)
             .padding(.horizontal, label.count > 1 ? 4 : 0)
-            .frame(minWidth: 17, minHeight: 17)
-            .background(
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(isBasicAttack ? Color.clear : Palette.accent.opacity(0.16))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .strokeBorder(isBasicAttack ? Palette.hairline : Palette.accent.opacity(0.55))
-            )
-            // A slightly heavier bottom edge reads as a key, not a tag.
-            .overlay(alignment: .bottom) {
-                Capsule().fill(Palette.accent.opacity(isBasicAttack ? 0 : 0.45)).frame(height: 1.5)
-                    .padding(.horizontal, 3)
-            }
+            .frame(minWidth: 18, minHeight: 18)
+            .background(isBasicAttack ? .clear : Palette.raised, in: RoundedRectangle(cornerRadius: 3))
+            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.line))
             .help(isBasicAttack ? String(localized: "Basic attack") : "")
     }
 }
@@ -67,15 +56,15 @@ struct SkillPriorityRow: View {
         InsightRow(title: "Max order", topAligned: true) {
             ForEach(Array(priority.enumerated()), id: \.offset) { index, key in
                 if index > 0 {
-                    // Centred on the keycaps (17 pt), not on the names below them.
+                    // Centred on the keycaps (18 pt), not on the names below them.
                     Image(systemName: "chevron.right").font(.system(size: 8, weight: .semibold))
                         .foregroundStyle(Palette.tertiaryText)
-                        .frame(height: 17)
+                        .frame(height: 18)
                 }
                 VStack(spacing: 2) {
                     Keycap(label: key)
                     if let name = detail?.abilityName(key) {
-                        Text(name).font(.system(size: 9)).foregroundStyle(Palette.secondaryText)
+                        Text(name).font(.note).foregroundStyle(Palette.secondaryText)
                             .multilineTextAlignment(.center).lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -96,7 +85,7 @@ struct ComboRows: View {
                 ForEach(Array(combos.prefix(3).enumerated()), id: \.offset) { _, combo in
                     HStack(spacing: 3) {
                         ForEach(Array(Self.steps(combo).enumerated()), id: \.offset) { _, step in
-                            Keycap(label: step)
+                            Keycap(label: step.count > 1 ? step.capitalized : step)
                         }
                     }
                 }
@@ -130,21 +119,17 @@ struct MatchupIconsRow: View {
     }
 
     private var tint: Color {
-        strong ? Palette.positive : Palette.negative
+        strong ? Palette.favour : Palette.against
     }
 
     private func entry(_ pick: CounterPick, isEnemy: Bool) -> some View {
         HStack(spacing: 4) {
-            ChampionIcon(key: coordinator.key(of: pick.id), champSelect: coordinator, size: 20)
+            ChampionIcon(key: coordinator.key(of: pick.id), champSelect: coordinator, size: 24)
                 .overlay(
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
                         .strokeBorder(tint, lineWidth: isEnemy ? 1.5 : 0)
                 )
-            Text(percent(1 - pick.winRate)).font(
-                .system(size: 10, weight: isEnemy ? .semibold : .regular)
-                    .monospacedDigit()
-            )
-            .foregroundStyle(isEnemy ? tint : Palette.secondaryText)
+            Text(percent(1 - pick.winRate)).font(.figure(13)).foregroundStyle(tint)
         }
         .frame(width: 66, alignment: .leading)
         .help(help(pick, isEnemy: isEnemy))

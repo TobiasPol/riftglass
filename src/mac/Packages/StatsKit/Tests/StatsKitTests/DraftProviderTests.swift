@@ -61,13 +61,6 @@ struct DraftProviderTests {
         #expect(await poster.calls == 1)
     }
 
-    @Test func synergyArgumentsUseOPGGsSpelling() {
-        let names = ["Lee Sin", "Dr. Mundo", "Kog'Maw", "Nunu & Willump", "Jarvan IV", "Wukong"]
-        #expect(names.map(OPGGSynergyProvider.argument(forName:)) == [
-            "LEE_SIN", "DR_MUNDO", "KOGMAW", "NUNU_WILLUMP", "JARVAN_IV", "WUKONG"
-        ])
-    }
-
     @Test func parsesBothCounterDirections() async throws {
         let poster = try FakePoster(response: Fixture.data("opgg/zed-mid-lane-counters.json"))
         let provider = OPGGCounterProvider(client: OPGGClient(poster: poster), cache: cache())

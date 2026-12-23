@@ -65,7 +65,7 @@ public actor DataDragon {
         inFlight[version] = task
         defer { inFlight[version] = nil }
         let result = try await task.value
-        loaded[version] = result
+        loaded = [version: result] // one patch at a time; the app runs for weeks
         return result
     }
 
@@ -83,6 +83,13 @@ public actor DataDragon {
 
     public nonisolated func championIconURL(_ champion: Champion, version: String) -> URL {
         Self.baseURL.appending(path: "cdn/\(version)/img/champion/\(champion.image.full)")
+    }
+
+    /// Square cut-out of the champion's default splash (380 px), independent of the patch.
+    public nonisolated func championArtURL(_ champion: Champion) -> URL {
+        // The only champion whose artwork is spelled differently from its key.
+        let name = champion.id == "Fiddlesticks" ? "FiddleSticks" : champion.id
+        return Self.baseURL.appending(path: "cdn/img/champion/tiles/\(name)_0.jpg")
     }
 
     public nonisolated func spellIconURL(_ spell: SummonerSpell, version: String) -> URL {

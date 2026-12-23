@@ -42,31 +42,18 @@ public struct OPGGSynergyProvider: Sendable {
     /// - Parameter championName: OP.GG's English name (`MetaChampion.name`). Unlike the other tools,
     ///   this one rejects Data Dragon keys (`LEESIN`, `MONKEYKING`).
     public func synergies(of championName: String, in role: Role, with partnerRole: Role) async throws -> [Synergy] {
-        let champion = Self.argument(forName: championName)
+        let champion = ChampionRef.opggName(for: championName)
         let cacheKey = "\(champion)-\(role.opggPosition)-\(partnerRole.opggPosition)"
-        if let cached = await cache.value(for: cacheKey), let value = try? OPGGNotation.parse(cached) {
-            return Self.synergies(from: value)
-        }
-        let text = try await cache.fetchOnce(for: cacheKey) { [client] in
-            let text = try await client.callTool("lol_get_champion_synergies", arguments: [
+        return try await cache.load(cacheKey) { text in
+            try Self.synergies(from: OPGGNotation.parse(text))
+        } fetch: { [client] in
+            try await client.callTool("lol_get_champion_synergies", arguments: [
                 "champion": .string(champion),
                 "my_position": .string(role.opggPosition),
                 "synergy_position": .string(partnerRole.opggPosition),
                 "desired_output_fields": .strings(Self.fields)
             ])
-            _ = try OPGGNotation.parse(text) // cached only when it parses
-            return text
         }
-        return try Self.synergies(from: OPGGNotation.parse(text))
-    }
-
-    /// "Lee Sin" → `LEE_SIN`, "Dr. Mundo" → `DR_MUNDO`, "Kog'Maw" → `KOGMAW`, "Nunu & Willump" →
-    /// `NUNU_WILLUMP` (verified against the live tool, docs/SPIKE.md).
-    static func argument(forName name: String) -> String {
-        name.split(whereSeparator: \.isWhitespace)
-            .map { RoleRates.alphanumeric(String($0)).uppercased() }
-            .filter { !$0.isEmpty }
-            .joined(separator: "_")
     }
 
     static func synergies(from value: NotationValue) -> [Synergy] {

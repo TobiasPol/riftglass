@@ -32,7 +32,13 @@ final class ChampSelectCoordinator {
     /// Last loaded board for this game – survives `deactivate()` so the in-game overlay reuses it.
     @ObservationIgnored var lastAugmentBoard: AugmentBoard?
     var isLoadingBuilds = false
+    /// The last load got no answer (OP.GG or Data Dragon) – unlike an answer without builds.
+    var buildsFailed = false
+    /// Pending repetition of whatever failed (`ChampSelectCoordinator+Retry`).
+    @ObservationIgnored var retryTask: Task<Void, Never>?
     private(set) var staticData: StaticData?
+    /// When the patch of `staticData` was last compared with Riot's newest one.
+    @ObservationIgnored private var staticDataCheckedAt: Date?
     /// OP.GG statistics of the own champion in its lane (`ChampSelectCoordinator+Insights`).
     var insight: ChampionInsight?
     @ObservationIgnored var insightKey: String?
@@ -54,7 +60,7 @@ final class ChampSelectCoordinator {
     /// Shared with the in-game overlay (one in-memory augment catalog).
     @ObservationIgnored let augmentLoader = AugmentBoardLoader()
     @ObservationIgnored let briefingSources = BriefingSources()
-    /// OP.GG tier list with lane shares, loaded once per app run (the disk cache keeps it for 6 h).
+    /// OP.GG tier list with lane shares, kept in memory for `laneMetaLifetime`.
     @ObservationIgnored var laneMeta: LaneMeta?
     /// When `laneMeta` was loaded – the app runs for days, the tier list changes with every patch.
     @ObservationIgnored var laneMetaLoadedAt: Date?
@@ -62,6 +68,9 @@ final class ChampSelectCoordinator {
     @ObservationIgnored var laneMetaTask: Task<LaneMeta?, Never>?
     /// Pick and ban options (`ChampSelectCoordinator+Draft`).
     var draft = DraftAdvice()
+    /// ARAM bench statistics (`ChampSelectCoordinator+Bench`).
+    var bench = BenchStats()
+    @ObservationIgnored var benchTask: Task<Void, Never>?
     /// The player's mastery points, read once per champ select; nil when the client did not answer.
     @ObservationIgnored var mastery: [Int: Int]?
     @ObservationIgnored var masteryTask: Task<[Int: Int]?, Never>?
@@ -123,14 +132,23 @@ final class ChampSelectCoordinator {
         actions = client.map { ChampSelectActions(lcu: $0) }
     }
 
-    /// Loads Data Dragon as soon as the client is connected, so champ select opens instantly.
-    func prepare() {
-        guard staticData == nil, staticDataTask == nil else { return }
+    static let staticDataLifetime: TimeInterval = 3600
+
+    /// Loads Data Dragon as soon as the client is connected, so champ select opens instantly. The app
+    /// runs for weeks, so later calls look for a new patch (new champions, items, OP.GG statistics).
+    /// - Parameter force: looks even if the last check was recent (a champion this patch does not know).
+    func prepare(force: Bool = false) {
+        let isCurrent = staticDataCheckedAt.map { Date().timeIntervalSince($0) < Self.staticDataLifetime } ?? false
+        guard force || staticData == nil || !isCurrent, staticDataTask == nil else { return }
         staticDataTask = Task { [dataDragon] in
             defer { staticDataTask = nil }
             do {
                 let version = try await dataDragon.latestVersion()
-                staticData = try await dataDragon.staticData(version: version)
+                if version != staticData?.version {
+                    staticData = try await dataDragon.staticData(version: version)
+                    championDetails = [:]
+                }
+                staticDataCheckedAt = Date()
                 updateBriefing()
             } catch {
                 logger.error("Data Dragon unavailable: \(error.localizedDescription, privacy: .public)")
@@ -162,10 +180,16 @@ final class ChampSelectCoordinator {
         augmentBoard = nil
         resetInsight()
         isLoadingBuilds = false
+        buildsFailed = false
+        retryTask?.cancel()
+        retryTask = nil
         autoImportedKey = nil
         activeImportToken = nil
         briefing = ChampSelectBriefing()
         draft = DraftAdvice()
+        bench = BenchStats()
+        benchTask?.cancel()
+        benchTask = nil
         mastery = nil
         masteryTask?.cancel()
         masteryTask = nil
@@ -209,6 +233,7 @@ final class ChampSelectCoordinator {
             Task { await loadBuilds(for: newChampion, session: session) }
         } else {
             isLoadingBuilds = false
+            buildsFailed = false
             role = nil
         }
     }

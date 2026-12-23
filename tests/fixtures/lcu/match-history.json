@@ -1,0 +1,127 @@
+{
+  "accountId": 1000,
+  "platformId": "EUW1",
+  "games": {
+    "gameBeginDate": "",
+    "gameCount": 3,
+    "games": [
+      {
+        "gameId": 1003,
+        "queueId": 2400,
+        "gameMode": "KIWI",
+        "mapId": 12,
+        "gameVersion": "16.24.846.9498",
+        "gameDuration": 1200,
+        "participantIdentities": [
+          {
+            "participantId": 1,
+            "player": {
+              "gameName": "anon",
+              "tagLine": "anon",
+              "puuid": "anon",
+              "summonerId": 1000
+            }
+          }
+        ],
+        "participants": [
+          {
+            "participantId": 1,
+            "teamId": 100,
+            "championId": 13,
+            "stats": {
+              "playerAugment1": 1030,
+              "playerAugment2": 1138,
+              "playerAugment3": 1416,
+              "playerAugment4": 1311,
+              "playerAugment5": 0,
+              "playerAugment6": 0,
+              "win": true,
+              "kills": 5,
+              "deaths": 5,
+              "assists": 5,
+              "item0": 3040
+            }
+          }
+        ]
+      },
+      {
+        "gameId": 1002,
+        "queueId": 2400,
+        "gameMode": "KIWI",
+        "mapId": 12,
+        "gameVersion": "16.24.846.9498",
+        "gameDuration": 1200,
+        "participantIdentities": [
+          {
+            "participantId": 1,
+            "player": {
+              "gameName": "anon",
+              "tagLine": "anon",
+              "puuid": "anon",
+              "summonerId": 1000
+            }
+          }
+        ],
+        "participants": [
+          {
+            "participantId": 1,
+            "teamId": 100,
+            "championId": 99,
+            "stats": {
+              "playerAugment1": 3176,
+              "playerAugment2": 3172,
+              "playerAugment3": 3078,
+              "playerAugment4": 3159,
+              "playerAugment5": 1211,
+              "playerAugment6": 1046,
+              "win": true,
+              "kills": 5,
+              "deaths": 5,
+              "assists": 5,
+              "item0": 6655
+            }
+          }
+        ]
+      },
+      {
+        "gameId": 1001,
+        "queueId": 420,
+        "gameMode": "CLASSIC",
+        "mapId": 11,
+        "gameVersion": "16.24.846.9498",
+        "gameDuration": 1200,
+        "participantIdentities": [
+          {
+            "participantId": 1,
+            "player": {
+              "gameName": "anon",
+              "tagLine": "anon",
+              "puuid": "anon",
+              "summonerId": 1000
+            }
+          }
+        ],
+        "participants": [
+          {
+            "participantId": 1,
+            "teamId": 100,
+            "championId": 32,
+            "stats": {
+              "playerAugment1": 0,
+              "playerAugment2": 0,
+              "playerAugment3": 0,
+              "playerAugment4": 0,
+              "playerAugment5": 0,
+              "playerAugment6": 0,
+              "win": true,
+              "kills": 5,
+              "deaths": 5,
+              "assists": 5,
+              "item0": 6653
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

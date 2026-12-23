@@ -1,16 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    " · Pick %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " · Pick %@"
-          }
-        }
-      }
-    },
     "#%lld in %@": {
       "localizations": {
         "de": {
@@ -27,16 +17,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "#%lld insgesamt"
-          }
-        }
-      }
-    },
-    "%@ CS/min": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ CS/min"
           }
         }
       }
@@ -71,22 +51,22 @@
         }
       }
     },
-    "%@ physical · %@ magic": {
+    "%@ magic": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ physisch · %2$@ magisch"
+            "value": "%@ magisch"
           }
         }
       }
     },
-    "%@ together · %@ games": {
+    "%@ physical": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ zusammen · %2$@ Spiele"
+            "value": "%@ physisch"
           }
         }
       }
@@ -111,26 +91,6 @@
         }
       }
     },
-    "%@ · %@ games": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@ Spiele"
-          }
-        }
-      }
-    },
-    "%@ – hold Tab for overlay": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ – Tab halten für Overlay"
-          }
-        }
-      }
-    },
     "%@ – in the enemy team": {
       "localizations": {
         "de": {
@@ -141,12 +101,42 @@
         }
       }
     },
-    "%@: %@ win rate · %@ games": {
+    "%@, %@ (%lld)": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: %2$@ Winrate · %3$@ Spiele"
+            "value": "%1$@, %2$@ (%3$lld)"
+          }
+        }
+      }
+    },
+    "%@, difficulty %lld/10": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, Schwierigkeit %2$lld/10"
+          }
+        }
+      }
+    },
+    "%@, hold Tab for the overlay": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, Tab halten für das Overlay"
+          }
+        }
+      }
+    },
+    "%@: %@ win rate, %@ games": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ Winrate, %3$@ Spiele"
           }
         }
       }
@@ -170,16 +160,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld Assassinen beim Gegner – defensive Items sind eine Option."
-          }
-        }
-      }
-    },
-    "%lld min": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld min"
           }
         }
       }
@@ -277,6 +257,46 @@
         }
       }
     },
+    "2×: you took it in 2 recent games": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2×: in 2 der letzten Spiele genommen"
+          }
+        }
+      }
+    },
+    "A panel docks next to the client: your matchup, options and a build to import with one click.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Panel dockt neben dem Client an: dein Matchup, Optionen und ein Build, den du mit einem Klick importierst."
+          }
+        }
+      }
+    },
+    "ARAM win rates over all players – options, not a recommendation.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ARAM-Siegquoten über alle Spieler – Optionen, keine Empfehlung."
+          }
+        }
+      }
+    },
+    "ARAM: Mayhem": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ARAM: Mayhem"
+          }
+        }
+      }
+    },
     "ARAM: Mayhem – augment list at every augment choice": {
       "localizations": {
         "de": {
@@ -293,16 +313,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "ARAM: Mayhem – Augment-Overlay (%@)"
-          }
-        }
-      }
-    },
-    "ARAM: Mayhem – augment overlay (⌥A)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ARAM: Mayhem – Augment-Overlay (⌥A)"
           }
         }
       }
@@ -407,16 +417,6 @@
         }
       }
     },
-    "Appears next to the selection cards at game start and after levels 7, 11 and 15, once you are dead or in the fountain: your champion's strong augments per rarity (OP.GG). Riftglass does not read the offered cards. ⌥A hides the list until the next choice and shows it again (needs Input Monitoring); holding Tab shows it any time.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erscheint neben den Auswahlkarten zu Spielbeginn und nach Stufe 7, 11 und 15, sobald du tot oder im Brunnen bist: starke Augments deines Champions pro Seltenheit (OP.GG). Die angebotenen Karten liest Riftglass nicht aus. ⌥A blendet die Liste bis zur nächsten Wahl aus und wieder ein (braucht Eingabeüberwachung), mit gehaltenem Tab ist sie jederzeit sichtbar."
-          }
-        }
-      }
-    },
     "Augment choice %lld/%lld": {
       "localizations": {
         "de": {
@@ -457,6 +457,16 @@
         }
       }
     },
+    "Average of your last %lld games": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durchschnitt deiner letzten %lld Spiele"
+          }
+        }
+      }
+    },
     "Ban options": {
       "localizations": {
         "de": {
@@ -473,6 +483,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Banrate"
+          }
+        }
+      }
+    },
+    "Baron": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baron"
           }
         }
       }
@@ -503,6 +523,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blau"
+          }
+        }
+      }
+    },
+    "Blue Bot Inhib": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhib Blau Bot"
+          }
+        }
+      }
+    },
+    "Blue Mid Inhib": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhib Blau Mid"
+          }
+        }
+      }
+    },
+    "Blue Top Inhib": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhib Blau Top"
           }
         }
       }
@@ -539,22 +589,22 @@
         }
       }
     },
-    "Build: %lld/%lld planned items": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Build: %1$lld/%2$lld geplante Items"
-          }
-        }
-      }
-    },
     "Builds, win rates and ranks come from OP.GG (public interface, no account). For ranks, the Riot IDs of the players in your game are sent to OP.GG – you can turn this off in Settings.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Builds, Winrates und Ränge kommen von OP.GG (öffentliche Schnittstelle, ohne Konto). Für Ränge werden die Riot-IDs der Spieler deines Spiels an OP.GG gesendet – abschaltbar in den Einstellungen."
+          }
+        }
+      }
+    },
+    "CS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CS"
           }
         }
       }
@@ -589,12 +639,12 @@
         }
       }
     },
-    "Champ Select · %@": {
+    "Champ Select: %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Champ Select · %@"
+            "value": "Champ Select: %@"
           }
         }
       }
@@ -691,22 +741,12 @@
       "extractionState": "manual",
       "comment": "Item set block title from StatsKit, looked up at runtime (BuildText.blockTitle)."
     },
-    "Core items: %@ win rate · %@ games": {
+    "Damage": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Core-Items: %1$@ Winrate · %2$@ Spiele"
-          }
-        }
-      }
-    },
-    "DMG %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schaden %@"
+            "value": "Schaden"
           }
         }
       }
@@ -717,36 +757,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Data-Dragon-Patch"
-          }
-        }
-      }
-    },
-    "Data sources": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Datenquellen"
-          }
-        }
-      }
-    },
-    "Data: OP.GG": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Daten: OP.GG"
-          }
-        }
-      }
-    },
-    "Data: Riot": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Daten: Riot"
           }
         }
       }
@@ -767,6 +777,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schwierigkeit %lld/10"
+          }
+        }
+      }
+    },
+    "Dragon": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drache"
+          }
+        }
+      }
+    },
+    "Elder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahnendrache"
           }
         }
       }
@@ -811,12 +841,12 @@
         }
       }
     },
-    "Estimate: Data Dragon": {
+    "Estimated from Riot's champion ratings.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schätzung: Data Dragon"
+            "value": "Geschätzt aus Riots Champion-Bewertungen."
           }
         }
       }
@@ -861,6 +891,16 @@
         }
       }
     },
+    "Goes with your build": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passt zu deinem Build"
+          }
+        }
+      }
+    },
     "Gold": {
       "localizations": {
         "de": {
@@ -877,6 +917,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Richtwert %@"
+          }
+        }
+      }
+    },
+    "Hold Tab to see ranks, CS/min and your build progress.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte Tab, um Ränge, CS/min und deinen Build-Fortschritt zu sehen."
+          }
+        }
+      }
+    },
+    "Import after lock-in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import nach dem Lock-in"
           }
         }
       }
@@ -921,6 +981,16 @@
         }
       }
     },
+    "In champ select": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Champ Select"
+          }
+        }
+      }
+    },
     "In game": {
       "localizations": {
         "de": {
@@ -931,12 +1001,22 @@
         }
       }
     },
-    "In-game hotkeys (Tab, ⌥A)": {
+    "Inhibitor": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hotkeys im Spiel (Tab, ⌥A)"
+            "value": "Inhibitor"
+          }
+        }
+      }
+    },
+    "Input Monitoring": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingabeüberwachung"
           }
         }
       }
@@ -957,6 +1037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eingabeüberwachung fehlt"
+          }
+        }
+      }
+    },
+    "It lives in your menu bar and opens when League does.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es sitzt in deiner Menüleiste und öffnet sich mit League."
           }
         }
       }
@@ -1031,12 +1121,12 @@
         }
       }
     },
-    "KP %@": {
+    "Kills involved": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "KP %@"
+            "value": "Kills beteiligt"
           }
         }
       }
@@ -1047,16 +1137,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "N"
-          }
-        }
-      }
-    },
-    "Lane advantage: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lane-Vorteil: %@"
           }
         }
       }
@@ -1091,12 +1171,12 @@
         }
       }
     },
-    "Last game": {
+    "Last game, %lld min": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Letztes Spiel"
+            "value": "Letztes Spiel, %lld min"
           }
         }
       }
@@ -1167,6 +1247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wahrscheinliche, starke Gegner-Picks – Optionen, keine Empfehlung."
+          }
+        }
+      }
+    },
+    "Likely opponent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wahrscheinlicher Gegner"
           }
         }
       }
@@ -1291,12 +1381,12 @@
         }
       }
     },
-    "No builds available – OP.GG is unreachable or has no data for this champion.": {
+    "No builds available – OP.GG has no data for this champion here.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keine Builds verfügbar – OP.GG ist nicht erreichbar oder hat keine Daten für diesen Champion."
+            "value": "Keine Builds verfügbar – OP.GG hat hier keine Daten zu diesem Champion."
           }
         }
       }
@@ -1307,16 +1397,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine Verbindung zum League-Client."
-          }
-        }
-      }
-    },
-    "No data": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Daten"
           }
         }
       }
@@ -1341,6 +1421,16 @@
         }
       }
     },
+    "Not listed: OP.GG tier 3 to 5": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gelistet: OP.GG-Tier 3 bis 5"
+          }
+        }
+      }
+    },
     "Not loaded yet": {
       "localizations": {
         "de": {
@@ -1354,6 +1444,16 @@
     "OP.GG": {
       "shouldTranslate": false
     },
+    "OP.GG could not be reached. Riftglass tries again shortly.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OP.GG ist nicht erreichbar. Riftglass versucht es gleich noch einmal."
+          }
+        }
+      }
+    },
     "OP.GG tier": {
       "localizations": {
         "de": {
@@ -1364,22 +1464,12 @@
         }
       }
     },
-    "OP.GG tier list · %@ hides": {
+    "OP.GG tier list, %@ hides it": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "OP.GG-Tierliste · %@ blendet aus"
-          }
-        }
-      }
-    },
-    "OP.GG tier list · ⌥A hides": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OP.GG-Tierliste · ⌥A blendet aus"
+            "value": "OP.GG-Tierliste, %@ blendet sie aus"
           }
         }
       }
@@ -1464,12 +1554,12 @@
         }
       }
     },
-    "Pick options · %@": {
+    "Pick options for %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick-Optionen · %@"
+            "value": "Pick-Optionen für %@"
           }
         }
       }
@@ -1494,12 +1584,12 @@
         }
       }
     },
-    "Picked %@ · banned %@": {
+    "Picked %@, banned %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gepickt %1$@ · gebannt %2$@"
+            "value": "Gepickt %1$@, gebannt %2$@"
           }
         }
       }
@@ -1510,16 +1600,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plätze gewonnen oder verloren seit dem letzten Patch"
-          }
-        }
-      }
-    },
-    "Play style: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spielweise: %@"
           }
         }
       }
@@ -1574,6 +1654,16 @@
         }
       }
     },
+    "Ranks: OP.GG. %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ränge: OP.GG. %@"
+          }
+        }
+      }
+    },
     "Recent games": {
       "localizations": {
         "de": {
@@ -1590,6 +1680,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rot"
+          }
+        }
+      }
+    },
+    "Red Bot Inhib": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhib Rot Bot"
+          }
+        }
+      }
+    },
+    "Red Mid Inhib": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhib Rot Mid"
+          }
+        }
+      }
+    },
+    "Red Top Inhib": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhib Rot Top"
           }
         }
       }
@@ -1644,32 +1764,12 @@
         }
       }
     },
-    "Riftglass lives in the menu bar. In champ select it docks next to the League client and imports runes, spells and item sets. In game, holding Tab shows ranks, CS/min and your build progress.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riftglass lebt in der Menüleiste. Im Champ Select dockt es neben den League-Client und importiert Runen, Spells und Item-Sets. Im Spiel zeigt es beim Halten von Tab Ränge, CS/min und deinen Build-Fortschritt."
-          }
-        }
-      }
-    },
     "Riftglass only reads whether Tab or ⌥A is pressed (listen-only, no input is changed). Riftglass has to be restarted after allowing it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Riftglass liest nur, ob Tab oder ⌥A gedrückt ist (Listen-only, keine Eingaben werden verändert). Nach dem Erlauben muss Riftglass neu gestartet werden."
-          }
-        }
-      }
-    },
-    "Riftglass · Ranks: OP.GG · %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riftglass · Ränge: OP.GG · %@"
           }
         }
       }
@@ -1764,6 +1864,16 @@
         }
       }
     },
+    "Shown in the panel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Panel angezeigt"
+          }
+        }
+      }
+    },
     "Silver": {
       "localizations": {
         "de": {
@@ -1794,6 +1904,16 @@
         }
       }
     },
+    "Skill point hint": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skillpunkt-Hinweis"
+          }
+        }
+      }
+    },
     "Skill point hint (which ability to level next)": {
       "localizations": {
         "de": {
@@ -1804,22 +1924,12 @@
         }
       }
     },
-    "Skills: %@": {
+    "Skills": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skills: %@"
-          }
-        }
-      }
-    },
-    "Solo kills: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo-Kills: %@"
+            "value": "Skills"
           }
         }
       }
@@ -1845,6 +1955,16 @@
       },
       "extractionState": "manual",
       "comment": "Item set block title from StatsKit, looked up at runtime (BuildText.blockTitle)."
+    },
+    "Statistics: OP.GG. Tips and artwork: Riot Games.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistiken: OP.GG. Tipps und Artwork: Riot Games."
+          }
+        }
+      }
     },
     "Strong against": {
       "localizations": {
@@ -1886,12 +2006,32 @@
         }
       }
     },
+    "Tab overlay": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab-Overlay"
+          }
+        }
+      }
+    },
     "Tab overlay (ranks, CS/min, build progress)": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Tab-Overlay (Ränge, CS/min, Build-Fortschritt)"
+          }
+        }
+      }
+    },
+    "Taken in %lld recent games": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %lld der letzten Spiele genommen"
           }
         }
       }
@@ -1948,6 +2088,16 @@
         }
       }
     },
+    "Tier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tier"
+          }
+        }
+      }
+    },
     "Tier %lld": {
       "localizations": {
         "de": {
@@ -1974,6 +2124,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Top"
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
           }
         }
       }
@@ -2008,22 +2168,22 @@
         }
       }
     },
-    "Version": {
+    "Version %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Version"
+            "value": "Version %@"
           }
         }
       }
     },
-    "Vision %lld": {
+    "Vision": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sicht %lld"
+            "value": "Sicht"
           }
         }
       }
@@ -2058,6 +2218,16 @@
         }
       }
     },
+    "Where the data comes from": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woher die Daten kommen"
+          }
+        }
+      }
+    },
     "Win": {
       "localizations": {
         "de": {
@@ -2084,6 +2254,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Champion (%@ Meisterschaft)"
+          }
+        }
+      }
+    },
+    "Your champion and the bench": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Champion und die Bank"
           }
         }
       }
@@ -2168,6 +2348,26 @@
         }
       }
     },
+    "games": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiele"
+          }
+        }
+      }
+    },
+    "gets solo kills": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "holt Solo-Kills"
+          }
+        }
+      }
+    },
     "hovered": {
       "localizations": {
         "de": {
@@ -2178,12 +2378,12 @@
         }
       }
     },
-    "likely – lane estimated": {
+    "play style": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "vermutlich – Lane geschätzt"
+            "value": "Spielweise"
           }
         }
       }
@@ -2198,12 +2398,32 @@
         }
       }
     },
-    "unavailable": {
+    "wins lane": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "nicht verfügbar"
+            "value": "gewinnt Lane"
+          }
+        }
+      }
+    },
+    "with these core items, %@ games": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mit diesen Core-Items, %@ Spiele"
+          }
+        }
+      }
+    },
+    "with these core items, %@ games, picked %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mit diesen Core-Items, %1$@ Spiele, Pick %2$@"
           }
         }
       }
@@ -2214,6 +2434,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "du"
+          }
+        }
+      }
+    },
+    "Ø %@ CS/min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ø %@ CS/min"
+          }
+        }
+      }
+    },
+    "Ø KDA %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ø KDA %@"
+          }
+        }
+      }
+    },
+    "Ø KP %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ø KP %@"
+          }
+        }
+      }
+    },
+    "◆ goes with your items or planned build": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "◆ passt zu deinen Items oder deinem geplanten Build"
           }
         }
       }

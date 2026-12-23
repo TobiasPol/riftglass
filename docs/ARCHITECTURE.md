@@ -35,8 +35,16 @@ Welche Statistik (`BuildQueue`: ranked/flex/aram) und welche Importe gelten, ent
 In ARAM: Mayhem zusätzlich `AugmentBoardLoader` (App): `OPGGAugmentProvider` (liest OP.GGs Tierliste aus
 der öffentlichen Champion-Seite, `OPGGAugmentPage`; das MCP-Tool liefert nur Tier 3–5) + `AugmentCatalog`
 (DataKit, CommunityDragon: lokalisierter Name, Icon) → `AugmentBoard`: OP.GGs Reihenfolge (Tier, dann
-Beliebtheit), pro Seltenheit. Im Spiel zeigt `InGameCoordinator+Augments` das Board, solange `AugmentPickTracker`
-(LeagueKit, pur: Stufe 3/7/11/15 + tot/Brunnen) eine Wahl vermutet; mit Tab jederzeit.
+Beliebtheit), pro Seltenheit. `AugmentBoard.personalised` zieht innerhalb eines Tiers vor, was der Spieler zuletzt
+öfter genommen hat (`AugmentPickRecord` aus dem Match-Verlauf der LCU, geladen von `AppModel` nach dem Verbinden und
+zu jedem Champ Select, gespeichert, weil die LCU im Spiel zu ist). Davor kommt, was zum aktuellen Build passt:
+`BuildFocus` (App, pur) vergleicht die Data-Dragon-Tags der eigenen Items (unter 2000 Gold: des geplanten Builds) mit
+Riots `augmentDisplayTags` – Schaden, Widerstand oder beides – und kennt die Augments, die ein bestimmtes Item
+aufwerten. Neu geordnet wird nur, wenn die Liste erscheint, nicht während sie gelesen wird. Im Spiel zeigt `InGameCoordinator+Augments` das
+Board, wenn `AugmentPickTracker` (LeagueKit, pur: Stufe 3/7/11/15 + tot/Brunnen) eine Wahl vermutet, bis zum Klick auf eine
+Karte (`ClickMonitor`, läuft nur solange die Liste offen ist), höchstens 45 s ab dem letzten Reroll
+(`isListDue`; die Wahl selbst bleibt bis zum Ende des Fensters offen); `AugmentLayout` füllt den freien Platz neben
+den Karten mit 1–4 Spalten. Mit Tab jederzeit.
 
 Matchup-Briefing (`ChampSelectCoordinator+Briefing`, unabhängig von den Builds): sichtbare Gegner aus
 `ChampSelectSession.enemyPicks` → `LaneAssigner` (StatsKit, pur; OP.GG-Lane-Anteile aus
@@ -65,6 +73,16 @@ Prozentpunkte Siegquote, damit sie sich addieren und jeder Grund seinen Anteil z
 werden gegen die Basis-Siegquoten beider Champions normalisiert und nach Stichprobe geschrumpft
 (`n/(n+1000)`). Danach liefert der Lane-Matchup-Guide das echte Duell für die fünf besten Optionen.
 `ChampionDirectory` ordnet OP.GGs englische Namen den LCU-IDs zu (Data-Dragon-Namen sind lokalisiert).
+
+ARAM-Bank (`ChampSelectCoordinator+Bench`): eigener Champion + `benchChampionIds` → nacheinander dieselbe Anfrage
+wie der Build (gemeinsamer Cache, daher ist der Build nach einem Tausch sofort da); nach einem Fehler keine weitere.
+
+Fehler und Wiederholung: `ResponseCache.load` ist der gemeinsame Weg aller MCP-Quellen zu OP.GG – frischer Cache,
+sonst Anfrage, bei einem Fehler 30 s Pause pro Schlüssel und so lange eine bis zu 14 Tage alte Antwort. Session-Updates
+lösen selbst keine Wiederholung aus; `ChampSelectCoordinator+Retry` fragt einmal nach der Pause alles Fehlende neu an,
+„Erneut versuchen“ überspringt die Pause für die Builds. Die Mayhem-Augment-Seite behält ihr eigenes Budget.
+`prepare()` vergleicht den Patch stündlich beim Verbinden, im Champ Select und beim Spielstart; `CacheManager.prune()`
+löscht beim App-Start alte Patches (behält zwei) und Cache-Dateien älter als 60 Tage.
 
 ## Module
 
@@ -97,3 +115,8 @@ werden gegen die Basis-Siegquoten beider Champions normalisiert und nach Stichpr
   damit `present` die neue Größe misst (Skill-Overlay).
 - **Fixtures** liegen am Repo-Root und werden über `#filePath` gefunden (SwiftPM-Ressourcen dürfen
   nicht außerhalb des Packages liegen).
+- **Gestaltung in `App/Sources/Design`:** `Palette` (Farben aus dem App-Icon; `favour`/`against` sind immer die zwei
+  Seiten eines Matchups, nie Dekoration), Schriften (Avenir Next Condensed für Namen und Zahlen, SF zum Lesen,
+  nichts unter 10 pt), `SheetSection` statt Cards und `Fracture`. Der Riss im `DuelHeader` ist eine Anzeige: Seine
+  Position folgt der Head-to-Head-Winrate (gestreckt um 50 %, die Zahl steht immer daneben). Overlays im Spiel
+  bleiben einfarbig ohne `Material`. Quellenangabe und Riot-Hinweis stehen im festen Fuß des Panels.

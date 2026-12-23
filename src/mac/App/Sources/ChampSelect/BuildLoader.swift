@@ -6,10 +6,10 @@ import StatsKit
 /// client are deliberately not used (neither as extra options nor as a fallback).
 /// Which statistics are used depends on the detected queue (`BuildQueue(queue:)`).
 struct BuildLoader {
-    let opgg: any BuildProvider & ChampionInsightProvider
+    let opgg: any BuildProvider & ChampionInsightProvider & RetryableProvider
     private let logger = Logger(subsystem: "de.polleydigital.riftglass", category: "BuildLoader")
 
-    init(opgg: any BuildProvider & ChampionInsightProvider = OPGGBuildProvider()) {
+    init(opgg: any BuildProvider & ChampionInsightProvider & RetryableProvider = OPGGBuildProvider()) {
         self.opgg = opgg
     }
 
@@ -19,10 +19,6 @@ struct BuildLoader {
         -> Role? {
         guard mode.hasLanes else { return nil }
         return Role(lcuPosition: position) ?? rates?.mainRole(of: championName) ?? .middle
-    }
-
-    func load(champion: ChampionRef, role: Role?, queue: GameQueue, patch: String?) async -> [BuildOption] {
-        await fetch(champion: champion, role: role, queue: queue, patch: patch) ?? []
     }
 
     /// Tier, skill priority, matchups and late items from the same OP.GG answer as the builds (served
@@ -37,14 +33,19 @@ struct BuildLoader {
         }
     }
 
+    /// The next request goes out even if the last one just failed.
+    func forgetFailures() async {
+        await opgg.forgetFailures()
+    }
+
     /// Skill order for the in-game overlay when champ select did not provide one (app started late).
     /// Empty when OP.GG has none for the champion; nil when OP.GG could not be asked (worth a retry).
     func skillOrder(champion: ChampionRef, role: Role?, queue: GameQueue) async -> [String]? {
-        await fetch(champion: champion, role: role, queue: queue, patch: nil).map { $0.first?.skillOrder ?? [] }
+        await load(champion: champion, role: role, queue: queue, patch: nil).map { $0.first?.skillOrder ?? [] }
     }
 
     /// Nil when the request failed; empty when OP.GG has nothing for this champion, role or queue.
-    private func fetch(champion: ChampionRef, role: Role?, queue: GameQueue, patch: String?) async
+    func load(champion: ChampionRef, role: Role?, queue: GameQueue, patch: String?) async
         -> [BuildOption]? {
         guard let buildQueue = BuildQueue(queue: queue) else { return [] }
         do {

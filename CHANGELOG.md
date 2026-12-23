@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.10.0
+- **New look.** Riftglass now takes its colours and its fracture from the app icon. In champ select the header puts
+  your champion's artwork against your lane opponent's; the crack between them gives the side with the better
+  head-to-head win rate more room. Cyan always means in your favour and red against you, also for red-green
+  colour-blind players. The Tab overlay, rank banner, skill hint, augment list, menu bar and setup window match.
+- **The build comes first.** After lock-in the build is at the top instead of below the briefing, with a tab per
+  option, and the import buttons stay at the bottom of the panel wherever you scroll. They import the option shown.
+- **Menu bar:** your last game over its champion's artwork, the games before it with icons. Settings are split into
+  tabs.
+- **ARAM: your champion and the bench.** Champ select lists OP.GG's ARAM tier and win rate for your champion and
+  everything on the bench. Swapping to a bench champion shows its build at once. Part of the pick & ban options.
+- **ARAM: Mayhem – a list that covers the offer.** Instead of four augments per rarity the in-game list shows all of
+  OP.GG's tiers S to 2 that fit beside the cards (up to four columns on a wide screen). It says when it is
+  complete, so an augment that is missing is a weaker one. Tab and champ select list five per rarity.
+- **The list follows your game.** Within a tier, augments that go with your items come first, marked "◆": damage or
+  resilience, whichever you are building, and upgrades of an item you have or plan. Before you have bought much, the
+  planned build counts.
+- **Your own picks count.** After that, augments you took in recent Mayhem games come first, marked "2×". They
+  come from the client's match history and stay on your Mac.
+- **An augment choice you skipped comes back.** Leaving the fountain without clicking a card no longer counts as
+  chosen; the list shows again at your next death.
+- **No more flashing augment list** when you level up just as you leave the fountain; that choice comes up at your next
+  death. A click in the first three seconds, still meant for the fight, no longer hides the list.
+- **The augment list goes away sooner:** as soon as you click a card, at the latest 45 seconds after it
+  appeared or after your last reroll, instead of staying for the whole death. With several choices waiting it stays
+  for each of them; <kbd>⌥A</kbd> brings it back.
+- **Recent form in the menu bar**: average KDA, CS/min and kill participation of your last games.
+- **Matchups for champions with several words in their name – fixed.** The matchup card, matchup build and
+  head-to-head never loaded for Lee Sin, Miss Fortune, Wukong, Master Yi, Twisted Fate and seven others,
+  neither as your pick nor as the opponent.
+- **Build progress understands transformed and upgraded items.** Muramana, Seraph's Embrace, Fimbulwinter and
+  Diadem of Songs count as the item you bought, a used-up Tear and upgraded boots stay done, and "Next" only
+  names items the shop sells.
+- **Failed loads recover by themselves.** When OP.GG or Data Dragon does not answer, Riftglass says so, retries
+  every half minute and offers "Try again"; before, the panel stayed empty until you changed champion. Answers up to
+  two weeks old bridge an outage, and an outage no longer causes a request on every champ-select update.
+- **New patches without a restart.** The app now notices a new patch while it keeps running; new champions
+  showed up as unknown before.
+- The skill hint can no longer stay on screen after an ARAM: Mayhem game ends with the augment list open.
+- Reconnecting after a crash no longer records the same game twice, and the region is found when the login
+  takes longer.
+- Objective timers are translated; one incomplete augment entry no longer hides the whole list; caches of old
+  patches are cleaned up.
+
 ## 0.9.0
 - **Champ select: champion stats card.** Next to the builds, your champion's OP.GG tier with its rank in the
   lane and the trend since the last patch, win/pick/ban rate, KDA, damage type, difficulty, the ability max

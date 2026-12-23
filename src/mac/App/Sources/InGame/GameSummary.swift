@@ -107,6 +107,19 @@ struct GameSummary: Codable, Equatable, Identifiable {
         )
     }
 
+    /// Whether this is a later summary of the same running game: after a crash or reconnect the game
+    /// process ends twice. The game clock goes on, so both point to the same start.
+    func continues(_ earlier: GameSummary) -> Bool {
+        guard earlier.championName == championName, earlier.won == nil, earlier.gameId == nil,
+              playedAt >= earlier.playedAt
+        else { return false }
+        return abs(startedAt.timeIntervalSince(earlier.startedAt)) < 180
+    }
+
+    private var startedAt: Date {
+        playedAt.addingTimeInterval(-Double(minutes) * 60)
+    }
+
     var kdaText: String {
         "\(kills)/\(deaths)/\(assists)"
     }

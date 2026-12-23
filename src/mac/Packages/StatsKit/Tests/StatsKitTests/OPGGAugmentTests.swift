@@ -82,6 +82,16 @@ struct OPGGAugmentTests {
         #expect(throws: OPGGError.unexpectedPage) { try OPGGAugmentPage.augments(fromHTML: nameless) }
     }
 
+    /// One entry without a tier must not cost the champion the whole list for six hours.
+    @Test func singleOddEntryIsLeftOut() {
+        let json = #"[{"id":1,"tier":2,"popular":0.5,"name":"A"},{"id":2,"tier":null,"popular":1,"name":"B"},"#
+            + #"{"id":3,"tier":0,"popular":2,"name":"C"}]"#
+        #expect(OPGGAugmentPage.augmentEntries(in: Data(json.utf8))?.map(\.id) == [1, 3])
+        // Mostly odd means another array (or a changed page), not a short tier list.
+        let foreign = #"[{"id":1,"tier":2,"popular":0.5,"name":"A"},{"id":2},{"id":3}]"#
+        #expect(OPGGAugmentPage.augmentEntries(in: Data(foreign.utf8)) == nil)
+    }
+
     @Test func bracketsInsideStringsDoNotEndTheArray() throws {
         let json = #"[{"id":1,"tier":2,"popular":0.5,"name":"A ] \" [ B","rarity":4}] tail ]"#
         let entries = try #require(OPGGAugmentPage.augmentEntries(in: Data(json.utf8)))

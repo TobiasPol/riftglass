@@ -29,7 +29,10 @@ final class OverlayPreviewController {
         skill.present(on: screen, anchor: .bottomFraction(settings.skillOverlayOffset))
 
         let augmentView = AugmentOverlayView(
-            board: Self.sampleBoard,
+            layout: .make(
+                board: Self.sampleBoard,
+                screen: screen?.frame.size ?? CGSize(width: 1920, height: 1080)
+            ),
             prompt: AugmentPickPrompt(pick: 1, available: 1, total: 4),
             icons: icons,
             shortcutLabel: settings.toggleShortcutLabel

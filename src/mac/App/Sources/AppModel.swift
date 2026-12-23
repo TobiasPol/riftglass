@@ -20,6 +20,7 @@ final class AppModel {
     @ObservationIgnored private var connection: LCUConnection?
     @ObservationIgnored private var watchTask: Task<Void, Never>?
     @ObservationIgnored private var regionTask: Task<Void, Never>?
+    @ObservationIgnored private var augmentPicksTask: Task<Void, Never>?
     @ObservationIgnored private var postGameTask: Task<Void, Never>?
     @ObservationIgnored private var postGameTaskID = UUID()
     @ObservationIgnored private var postGameEnriched = false
@@ -41,6 +42,7 @@ final class AppModel {
 
     func start() {
         guard watchTask == nil else { return }
+        Task.detached(priority: .background) { CacheManager.prune() }
         let stream = watcher.processes()
         watchTask = Task { [weak self] in
             for await processes in stream {
@@ -70,6 +72,8 @@ final class AppModel {
     private func disconnect() {
         regionTask?.cancel()
         regionTask = nil
+        augmentPicksTask?.cancel()
+        augmentPicksTask = nil
         postGameTask?.cancel()
         postGameTask = nil
         postGameEnriched = false
@@ -111,16 +115,34 @@ final class AppModel {
     private func rememberRegion(_ client: LCUClient) {
         regionTask?.cancel()
         regionTask = Task { [weak self] in
-            for attempt in 0 ..< 3 {
+            // The client answers only after the login, which can take minutes.
+            for attempt in 0... {
                 guard !Task.isCancelled, let self, isLCUConnected else { return }
                 if let region = try? await client.region() {
                     guard !Task.isCancelled, isLCUConnected else { return }
                     settings.region = region
+                    refreshAugmentPicks(client)
                     return
                 }
-                if attempt < 2 {
-                    try? await Task.sleep(for: .seconds(2))
-                }
+                try? await Task.sleep(for: .seconds(attempt < 3 ? 2 : 10))
+            }
+        }
+    }
+
+    /// The LCU is closed in game, so the augments of past games are stored while it runs.
+    private func refreshAugmentPicks(_ client: LCUClient) {
+        augmentPicksTask?.cancel()
+        augmentPicksTask = Task { [weak self, logger] in
+            do {
+                let recent = try await client.recentAugmentPicks()
+                guard !Task.isCancelled, let self else { return }
+                let merged = settings.augmentPicks.merging(recent, limit: AppSettings.maxAugmentPickGames)
+                guard merged != settings.augmentPicks else { return }
+                settings.augmentPicks = merged
+                champSelect.augmentPicksChanged()
+                logger.info("Augment picks of \(merged.count) Mayhem games known")
+            } catch {
+                logger.notice("Match history unavailable: \(String(describing: type(of: error)), privacy: .public)")
             }
         }
     }
@@ -132,6 +154,9 @@ final class AppModel {
         mode = newMode
         if newMode == .champSelect, let pid = machine.processes.clientUxPID {
             champSelect.activate(clientPID: pid)
+            if let client = champSelect.lcu {
+                refreshAugmentPicks(client)
+            }
         } else {
             champSelect.deactivate()
         }

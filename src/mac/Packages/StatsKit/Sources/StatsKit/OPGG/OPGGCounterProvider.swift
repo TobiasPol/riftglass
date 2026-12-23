@@ -59,20 +59,16 @@ public struct OPGGCounterProvider: Sendable {
     public func laneCounters(of champion: ChampionRef, role: Role, queue: BuildQueue) async throws -> LaneCounters {
         // v2: both directions; older cached answers only have `weak_counters`.
         let cacheKey = "\(champion.key)-\(queue.rawValue)-\(role.opggPosition)-v2"
-        if let cached = await cache.value(for: cacheKey), let value = try? OPGGNotation.parse(cached) {
-            return Self.laneCounters(from: value)
-        }
-        let text = try await cache.fetchOnce(for: cacheKey) { [client] in
-            let text = try await client.callTool("lol_get_champion_analysis", arguments: [
+        return try await cache.load(cacheKey) { text in
+            try Self.laneCounters(from: OPGGNotation.parse(text))
+        } fetch: { [client] in
+            try await client.callTool("lol_get_champion_analysis", arguments: [
                 "game_mode": .string(queue.opggGameMode),
                 "champion": .string(champion.key.uppercased()),
                 "position": .string(role.opggPosition),
                 "desired_output_fields": .strings(Self.fields)
             ])
-            _ = try OPGGNotation.parse(text) // cached only when it parses
-            return text
         }
-        return try Self.laneCounters(from: OPGGNotation.parse(text))
     }
 
     static func laneCounters(from value: NotationValue) -> LaneCounters {

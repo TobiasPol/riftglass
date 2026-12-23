@@ -22,14 +22,14 @@ public struct PlayerRank: Equatable, Sendable {
         tier != nil
     }
 
-    /// "Gold II · 45 LP", "Master · 120 LP" or "Unranked".
+    /// "Gold II, 45 LP", "Master, 120 LP" or "Unranked".
     public var label: String {
         guard let tier else { return "Unranked" }
         let name = tier.prefix(1).uppercased() + tier.dropFirst().lowercased()
         let apex = ["master", "grandmaster", "challenger"].contains(tier.lowercased())
         let roman = ["", "I", "II", "III", "IV"]
         let division = (!apex && (1 ... 4).contains(division ?? 0)) ? " \(roman[division ?? 0])" : ""
-        return name + division + (leaguePoints.map { " · \($0) LP" } ?? "")
+        return name + division + (leaguePoints.map { ", \($0) LP" } ?? "")
     }
 
     /// Win rate 0…1, if games are known.

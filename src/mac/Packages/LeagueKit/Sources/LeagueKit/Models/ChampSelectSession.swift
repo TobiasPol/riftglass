@@ -10,6 +10,7 @@ public struct ChampSelectSession: Decodable, Equatable, Sendable {
     public let theirTeam: [Member]?
     public let actions: [[Action]]?
     public let timer: Timer?
+    private let benchChampions: ChampSelectBench?
 
     public struct Member: Decodable, Equatable, Sendable {
         public let cellId: Int
@@ -77,6 +78,11 @@ public struct ChampSelectSession: Decodable, Equatable, Sendable {
             guard let id = member.championId, id > 0 else { return nil }
             return EnemyPick(championId: id, position: member.position)
         }
+    }
+
+    /// Champions on the ARAM bench, visible to the whole team.
+    public var benchChampionIds: [Int] {
+        benchChampions?.championIds ?? []
     }
 
     /// Number of completed picks and bans; changes whenever someone locks a champion.

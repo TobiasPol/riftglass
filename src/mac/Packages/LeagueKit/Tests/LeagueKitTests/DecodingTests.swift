@@ -4,6 +4,22 @@ import Testing
 
 /// Decoding of anonymized recordings from a real client (docs/SPIKE.md).
 struct DecodingTests {
+    private func session(bench: String) throws -> ChampSelectSession {
+        let json = #"{"localPlayerCellId":0,"myTeam":[{"cellId":0,"championId":103}]\#(bench)}"#
+        return try JSONDecoder().decode(ChampSelectSession.self, from: Data(json.utf8))
+    }
+
+    /// The bench entry's shape is not recorded yet: whatever arrives, the session must survive it.
+    @Test func benchIsReadLenientlyAndNeverBreaksTheSession() throws {
+        let objects = #","benchChampions":[{"championId":22,"isPriority":false},{"championId":0},{"odd":1}]"#
+        #expect(try session(bench: objects).benchChampionIds == [22])
+        #expect(try session(bench: #","benchChampions":[22,86]"#).benchChampionIds == [22, 86])
+        for odd in ["", #","benchChampions":null"#, #","benchChampions":{"a":1}"#, #","benchChampions":"x""#] {
+            let session = try session(bench: odd)
+            #expect(session.benchChampionIds.isEmpty && session.localChampionId == 103)
+        }
+    }
+
     @Test func champSelectSession() throws {
         let session: ChampSelectSession = try Fixture.decode("lcu/champ-select-session.json")
         #expect(session.localPlayerCellId == 0)

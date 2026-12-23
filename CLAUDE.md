@@ -10,6 +10,7 @@ macOS 14+ on arm64, Swift 6 with strict concurrency. There is no backend and no 
 ## Commands
 - `scripts/build.sh` — generate Xcode project + build app (signed; add `CODE_SIGNING_ALLOWED=NO` unsigned)
 - `scripts/test.sh` — `swift test` for all packages
+- `scripts/test-app.sh` — unit tests of the app target (`App/Tests`, unsigned)
 - `scripts/lint.sh` — SwiftFormat check + SwiftLint strict (`--fix` to format)
 - `scripts/check-l10n.sh` — after a build: every extracted UI string has a German translation
 - `scripts/release.sh <version>` — Developer ID build, notarize, DMG, appcast (see docs/RELEASING.md)
@@ -25,6 +26,8 @@ macOS 14+ on arm64, Swift 6 with strict concurrency. There is no backend and no 
 - OP.GG MCP answers in a class notation, not JSON – parse with `OPGGNotation`.
 - OP.GG is the only source of builds, roles and augments; never add Riot's client recommendations
   (`recommended-pages`, `recommended-champion-positions`) back, not even as a fallback.
+- Within an OP.GG tier the in-game augment list may be reordered by the player's own items and past picks
+  (`AugmentBoard.personalised`) – never across tiers, never by enemy data or results (docs/COMPLIANCE.md).
 - Mayhem augments come from the op.gg page (`OPGGAugmentPage`), not from `lol_list_aram_augments` – the
   MCP tool only returns tiers 3–5 and omits the champion's best augments. Rank by OP.GG's `tier` (0 = S),
   never by `performance`; `popular` is a score, not a pick share. This page is the only one Riftglass reads.

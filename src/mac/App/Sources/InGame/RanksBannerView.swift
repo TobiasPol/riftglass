@@ -15,22 +15,23 @@ struct RanksBannerView: View {
             if stacked {
                 VStack(alignment: .leading, spacing: 8) {
                     team("ORDER")
-                    Rectangle().fill(Palette.hairline).frame(height: 1)
+                    Rectangle().fill(Palette.line).frame(height: 1)
                     team("CHAOS")
                 }
                 .frame(width: Self.stackedWidth - 24, alignment: .leading)
             } else {
-                HStack(alignment: .top, spacing: 24) {
+                HStack(alignment: .top, spacing: 12) {
                     team("ORDER")
-                    Rectangle().fill(Palette.hairline).frame(width: 1)
+                    Fracture(position: 0.5, reach: 8)
+                        .stroke(Palette.line, style: StrokeStyle(lineWidth: 1.5, lineJoin: .miter))
+                        .frame(width: 20)
                     team("CHAOS")
                 }
+                .fixedSize()
             }
         }
         .padding(12)
-        .background(Palette.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .foregroundStyle(Palette.text)
-        .environment(\.colorScheme, .dark)
+        .sheet()
     }
 
     private func team(_ side: String) -> some View {
@@ -38,9 +39,9 @@ struct RanksBannerView: View {
         return VStack(alignment: .leading, spacing: 5) {
             ForEach(Array(players.enumerated()), id: \.offset) { _, player in
                 HStack(spacing: 6) {
-                    ChampionIcon(key: player.championKey, champSelect: coordinator.champSelect, size: 20)
+                    ChampionIcon(key: player.championKey, champSelect: coordinator.champSelect, size: 22)
                     Text(rankLabel(for: player))
-                        .font(.system(size: 11, weight: .medium).monospacedDigit())
+                        .font(.figure(14))
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                         .frame(width: 130, alignment: .leading)

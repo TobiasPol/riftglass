@@ -18,18 +18,26 @@ public enum AugmentRarity: String, CaseIterable, Codable, Sendable {
     }
 }
 
-/// Static augment data: localized name, rarity and icon.
+/// Riot's own category of an augment, as far as a build tells them apart.
+public enum AugmentTrait: String, Codable, Sendable {
+    case damage = "kDamage"
+    case resilience = "kResilience"
+}
+
+/// Static augment data: localized name, rarity, icon and category.
 public struct AugmentInfo: Equatable, Sendable {
     public let id: Int
     public let name: String
     public let rarity: AugmentRarity
     public let iconURL: URL?
+    public let traits: Set<AugmentTrait>
 
-    public init(id: Int, name: String, rarity: AugmentRarity, iconURL: URL?) {
+    public init(id: Int, name: String, rarity: AugmentRarity, iconURL: URL?, traits: Set<AugmentTrait> = []) {
         self.id = id
         self.name = name
         self.rarity = rarity
         self.iconURL = iconURL
+        self.traits = traits
     }
 }
 
@@ -89,14 +97,21 @@ public actor AugmentCatalog {
     static func parse(_ data: Data) throws -> [Int: AugmentInfo] {
         let raw = try JSONDecoder().decode([RawAugment].self, from: data)
         let infos = raw.compactMap { entry -> AugmentInfo? in
-            guard let rarity = AugmentRarity(communityDragon: entry.rarity), !entry.nameTRA.isEmpty else { return nil }
+            guard let id = entry.id, let name = entry.nameTRA,
+                  // Riot names one augment "'   '" – without the entry OP.GG's name is used.
+                  name.contains(where: \.isLetter),
+                  let rarity = entry.rarity.flatMap(AugmentRarity.init(communityDragon:))
+            else { return nil }
             return AugmentInfo(
-                id: entry.id,
-                name: entry.nameTRA,
+                id: id,
+                name: name,
                 rarity: rarity,
-                iconURL: entry.augmentSmallIconPath.flatMap(iconURL(forGamePath:))
+                iconURL: entry.augmentSmallIconPath.flatMap(iconURL(forGamePath:)),
+                traits: Set((entry.augmentDisplayTags ?? []).compactMap(AugmentTrait.init))
             )
         }
+        // Never let a file in another shape replace a usable copy.
+        guard !infos.isEmpty else { throw URLError(.cannotParseResponse) }
         return Dictionary(infos.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
@@ -134,9 +149,11 @@ public actor AugmentCatalog {
     }
 }
 
+/// All optional: one incomplete entry must not drop every augment.
 private struct RawAugment: Decodable {
-    let id: Int
-    let nameTRA: String
+    let id: Int?
+    let nameTRA: String?
     let augmentSmallIconPath: String?
-    let rarity: String
+    let rarity: String?
+    let augmentDisplayTags: [String]?
 }

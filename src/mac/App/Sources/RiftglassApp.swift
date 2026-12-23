@@ -33,7 +33,8 @@ private struct MenuBarLabel: View {
     @State private var didStart = false
 
     var body: some View {
-        Image(systemName: model.mode == .dormant ? "diamond" : "diamond.fill")
+        Image(nsImage: RiftMarkGeometry.menuBarImage(active: model.mode != .dormant))
+            .accessibilityLabel("Riftglass")
             .task {
                 guard !didStart, ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil
                 else { return }

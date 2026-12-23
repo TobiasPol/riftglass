@@ -135,10 +135,28 @@ public enum Role: String, Codable, CaseIterable, Sendable {
 public struct ChampionRef: Equatable, Hashable, Sendable {
     public let id: Int
     public let key: String
+    /// Display name, e.g. "Lee Sin" (English and German names are the same).
+    public let name: String?
 
-    public init(id: Int, key: String) {
+    public init(id: Int, key: String, name: String? = nil) {
         self.id = id
         self.key = key
+        self.name = name
+    }
+
+    /// The spelling OP.GG's matchup and synergy tools expect. They reject Data Dragon keys of champions
+    /// whose name has several words (`LEESIN`, `MONKEYKING`), unlike `lol_get_champion_analysis`.
+    var opggName: String {
+        name.map(Self.opggName(for:)) ?? key.uppercased()
+    }
+
+    /// "Lee Sin" → `LEE_SIN`, "Dr. Mundo" → `DR_MUNDO`, "Kog'Maw" → `KOGMAW`, "Nunu & Willump" →
+    /// `NUNU_WILLUMP` (verified against the live tools, docs/SPIKE.md).
+    static func opggName(for name: String) -> String {
+        name.split(whereSeparator: \.isWhitespace)
+            .map { RoleRates.alphanumeric(String($0)).uppercased() }
+            .filter { !$0.isEmpty }
+            .joined(separator: "_")
     }
 }
 
