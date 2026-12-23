@@ -20,9 +20,9 @@ public struct AugmentPickPrompt: Equatable, Sendable {
 /// Neither the LCU nor the Live Client report the offered or chosen augments (docs/SPIKE.md), so the
 /// tracker approximates the selection screen: a choice is owed once the champion reaches one of
 /// `pickLevels`, and the screen can only open while the player may shop – dead, in the fountain at
-/// match start, or shortly after respawning. When such a shop window closes, each choice that was shown
-/// in it for at least `minimumWindow` seconds counts as made (a one-second tail of the respawn grace is
-/// no chance to pick – seen live). Holding Tab shows the list regardless.
+/// match start, or shortly after respawning. When such a shop window closes, a choice counts as made if a
+/// card was clicked for it, or – should the click have been missed – if it was open for `unclickedWindow`.
+/// Holding Tab shows the list regardless.
 public struct AugmentPickTracker: Equatable, Sendable {
     /// Riot: first augment at match start (ARAM starts at level 3), more at 7, 11 and 15.
     public static let pickLevels = [3, 7, 11, 15]
@@ -30,11 +30,14 @@ public struct AugmentPickTracker: Equatable, Sendable {
     public static let startWindow: Double = 75
     /// Seconds after a respawn the player is still in the fountain.
     public static let respawnGrace: Double = 15
-    /// Shorter shop windows leave the choice pending.
+    /// With less time than this left to pick, the list does not come up.
     public static let minimumWindow: Double = 5
-    /// Seconds the list stays up for one choice. Nothing reports a pick, so without a limit the list
-    /// would stay for the whole shop window (34–55 s per death, live 2026-12-21).
-    public static let displayTime: Double = 25
+    /// Without a click a choice only counts as made after this long. More than `respawnGrace`: players walk
+    /// out of the fountain without picking (live 2026-12-22, the choice was missing at the next death).
+    public static let unclickedWindow: Double = 20
+    /// Seconds the list waits for a click on a card, from the last reroll on. Picks took 19–35 s in live
+    /// games; a limit is still needed, as a click can be missed.
+    public static let displayTime: Double = 45
     /// Extra seconds for each further choice waiting in the same window.
     public static let displayTimePerExtraPick: Double = 10
 
@@ -46,6 +49,9 @@ public struct AugmentPickTracker: Equatable, Sendable {
     /// Choices waiting in the current shop window, and how many cards were clicked in it.
     private var waiting = 0
     private var clicked = 0
+    /// Game time of the last snapshot, and of the last click on a card or reroll in this window.
+    private var now: Double = 0
+    private var lastClickAt: Double?
     private var wasDead = false
     private var respawnedAt: Double?
     /// Game time each choice (1-based) was first shown in the current shop window.
@@ -55,16 +61,23 @@ public struct AugmentPickTracker: Equatable, Sendable {
     public init() {}
 
     /// The player clicked a selection card: with one choice waiting the list is done, with several the
-    /// next three cards come up. Display only – the click may have been for a Stat Anvil shard, so the
-    /// choice itself stays pending until its shop window closes.
+    /// next three cards come up. The choice itself stays pending until its shop window closes, so the list
+    /// can be brought back if the click was for a Stat Anvil shard.
     public mutating func cardClicked() {
-        guard isListDue else { return }
+        guard clicked < waiting else { return }
         clicked += 1
+        lastClickAt = now
         isListDue = clicked < waiting
+    }
+
+    /// The player rerolled a card, so they are still choosing: the time starts again.
+    public mutating func cardRerolled() {
+        lastClickAt = now
     }
 
     /// Feed every Live Client snapshot; returns the prompt to show, nil to hide.
     public mutating func update(level: Int, isDead: Bool, gameTime: Double) -> AugmentPickPrompt? {
+        now = gameTime
         let available = Self.pickLevels.filter { $0 <= level }.count
         if !started {
             started = true
@@ -80,13 +93,7 @@ public struct AugmentPickTracker: Equatable, Sendable {
         let canShop = isDead || gameTime < Self.startWindow
             || respawnedAt.map { gameTime - $0 < Self.respawnGrace } == true
         if !shownSince.isEmpty, !canShop {
-            // The window closed – choices count as made in order, each only if it was shown long enough;
-            // a level reached on this very snapshot was never shown and stays pending.
-            while let since = shownSince[covered + 1], gameTime - since >= Self.minimumWindow {
-                covered += 1
-            }
-            shownSince = [:]
-            clicked = 0
+            closeWindow()
         }
         guard canShop, available > covered else {
             isListDue = false
@@ -98,6 +105,19 @@ public struct AugmentPickTracker: Equatable, Sendable {
         updateDisplay(isDead: isDead, gameTime: gameTime)
         let pick = min(covered + 1 + clicked, available)
         return AugmentPickPrompt(pick: pick, available: available, total: Self.pickLevels.count)
+    }
+
+    /// Choices count as made in order. A level reached on the very snapshot that closes the window was
+    /// never shown and stays pending.
+    private mutating func closeWindow() {
+        while let since = shownSince[covered + 1], clicked > 0 || now - since >= Self.unclickedWindow {
+            covered += 1
+            clicked = max(0, clicked - 1)
+        }
+        shownSince = [:]
+        waiting = 0
+        clicked = 0
+        lastClickAt = nil
     }
 
     /// Decides whether the list is up. A level reached at the very end of the respawn grace leaves no time
@@ -112,6 +132,6 @@ public struct AugmentPickTracker: Equatable, Sendable {
             return
         }
         let limit = Self.displayTime + Double(waiting - 1) * Self.displayTimePerExtraPick
-        isListDue = gameTime - latest < limit
+        isListDue = gameTime - max(latest, lastClickAt ?? latest) < limit
     }
 }

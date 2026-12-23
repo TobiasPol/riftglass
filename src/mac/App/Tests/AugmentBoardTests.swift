@@ -75,16 +75,18 @@ struct AugmentLayoutTests {
         #expect(layout.width + 2 * SheetMetrics.margin <= free)
     }
 
-    @Test func onlyClicksOnTheCardsCount() {
+    @Test func clicksAreToldApart() {
         let screen = CGRect(x: 100, y: 50, width: 3440, height: 1440) // not at the origin: second display
-        func hit(_ horizontal: CGFloat, _ fromTop: CGFloat) -> Bool {
-            AugmentLayout.isOnCards(
+        func hit(_ horizontal: CGFloat, _ fromTop: CGFloat) -> AugmentLayout.ClickTarget? {
+            AugmentLayout.clickTarget(
                 CGPoint(x: screen.midX + horizontal * 1440, y: screen.maxY - fromTop * 1440), screen: screen
             )
         }
-        #expect(hit(0, 0.42) && hit(-0.45, 0.2) && hit(0.45, 0.5))
-        #expect(!hit(-0.55, 0.42)) // the list itself
-        #expect(!hit(0, 0.1) && !hit(0, 0.64) && !hit(0, 0.95)) // HUD, reroll row, ability bar
+        #expect(hit(0, 0.42) == .card && hit(-0.45, 0.2) == .card && hit(0.45, 0.65) == .card)
+        // Reroll clicks of the live games on 2026-12-22.
+        #expect(hit(0, 0.71) == .reroll && hit(0.36, 0.70) == .reroll && hit(-0.33, 0.72) == .reroll)
+        #expect(hit(-0.55, 0.42) == nil) // the list itself
+        #expect(hit(0, 0.1) == nil && hit(0.16, 0.98) == nil) // HUD, ability bar
     }
 
     @Test func laptopStacksAllRaritiesInOneColumn() {

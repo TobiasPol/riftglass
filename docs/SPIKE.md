@@ -183,7 +183,8 @@ Skripte: `13-liveclient.sh`, `14-game-session.sh`, `15-recommendations.sh`, `08-
 - Live-Client-`gameMode` im Spiel für Arena (`CHERRY`?) – in der Lobby bestätigt, im Spiel offen.
 - ~~Mayhem live~~ → **bestätigt 2026-11-07** (27-min-Spiel, 3440×1440, Telemetrie + Screenshots): Live-Client
   `gameMode "KIWI"`, `mapNumber 12`; `allPlayers[].isDead`/`respawnTimer` zuverlässig; `allgamedata` hat
-  **keine Augment-Felder**, Events nur Kills/Türme/Inhibs. Die Auswahlkarten (3 Karten + Reroll) liegen
+  **keine Augment-Felder**, Events nur Kills/Türme/Inhibs. Die Auswahlkarten (3 Karten, je ein Reroll-Button darunter bei
+  70–72 % der Höhe, live 2026-12-22) liegen
   mittig bei ±0,49 × Höhe um die Bildmitte, oben ab 18 % der Höhe, Mitte bei 42 % → ein Panel oben mittig
   verdeckt die mittlere Karte; links der Karten ist frei. Darunter erscheint ein Tooltip der Karte (73–86 %
   der Höhe), wo der Skill-Hinweis (20 % über unten) liegt. Dieselbe Karten-UI zeigt auch **„Stat Anvil“-

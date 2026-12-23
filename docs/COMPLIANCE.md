@@ -45,7 +45,7 @@ Diese Datei ist verbindlich; Features, die hier als verboten stehen, werden nich
   bleibt ausgeschlossen, bis Riot es bestätigt. Abschaltbar.
 - Klick auf eine Augment-Karte (seit 2026-12-21): Solange die Liste offen ist, hört Riftglass linke Mausklicks mit
   (`ClickMonitor`, globaler NSEvent-Monitor: nur eine Kopie, kann nichts ändern oder senden) und blendet die Liste
-  nach einem Klick im Kartenbereich aus. Welche Karte es war, wird nicht ausgewertet; keine Eingabe-Automatisierung.
+  nach einem Klick im Kartenbereich aus; ein Klick auf einen Reroll-Button lässt sie länger stehen. Welche Karte es war, wird nicht ausgewertet; keine Eingabe-Automatisierung.
 - Eigene Augment-Historie (seit 2026-12-21): nur die eigenen Augments vergangener Mayhem-Spiele aus dem
   Match-Verlauf des Clients, vor dem Spiel bekannt. Sie ordnen Einträge nur **innerhalb** eines OP.GG-Tiers und
   zeigen „2×“ (Anzahl Spiele). Siege werden nicht ausgelesen – auch eine persönliche Augment-Siegquote wäre eine

@@ -10,7 +10,7 @@ log (`os.Logger`) and never contain client tokens.
   The auth token is read from the client's process arguments and only kept in memory.
 - The Live Client Data API on `127.0.0.1:2999` during a game.
 - The keys Riftglass listens for (Tab and the overlay shortcut) and, only while the ARAM: Mayhem augment list is
-  open, the position of left clicks – to notice that you chose a card. Neither is stored nor sent.
+  open, the position of left clicks – to notice that you chose or rerolled a card. Neither is stored nor sent.
 - Settings in `UserDefaults`, caches in `~/Library/Caches/Riftglass` and
   `~/Library/Application Support/Riftglass`.
 

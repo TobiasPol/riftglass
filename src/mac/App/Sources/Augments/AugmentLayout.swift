@@ -29,13 +29,21 @@ struct AugmentLayout: Equatable {
     private static let columnWidths: ClosedRange<CGFloat> = 165 ... 215
     private static let singleColumnWidth: CGFloat = 218
 
-    /// Whether a click hit League's selection cards (live screenshots 2026-11-07: ±0.49 × height around
-    /// the middle, 18 % to 66 % from the top). The lowest part is left out, as the reroll buttons may be
-    /// there: a missed pick leaves the list up a few seconds, a reroll taken for a pick removes it when
-    /// it is needed most.
-    static func isOnCards(_ point: CGPoint, screen: CGRect) -> Bool {
+    enum ClickTarget {
+        case card, reroll
+    }
+
+    /// What a click hit on League's selection screen: a card (live screenshots 2026-11-07: ±0.49 × height
+    /// around the middle, 18 % to 66 % from the top) or the row of reroll buttons below, one per card
+    /// (13 clicks in live games on 2026-12-22, all 70 % to 72 % from the top).
+    static func clickTarget(_ point: CGPoint, screen: CGRect) -> ClickTarget? {
         let position = cardPosition(of: point, screen: screen)
-        return abs(position.x) <= 0.49 && (0.18 ... 0.57).contains(position.y)
+        guard abs(position.x) <= 0.49 else { return nil }
+        switch position.y {
+        case 0.18 ... 0.66: return .card
+        case 0.68 ... 0.74: return .reroll
+        default: return nil
+        }
     }
 
     /// Where a point lies relative to the cards, in screen heights: right of the middle, below the top.

@@ -42,7 +42,7 @@ zu jedem Champ Select, gespeichert, weil die LCU im Spiel zu ist). Davor kommt, 
 Riots `augmentDisplayTags` – Schaden, Widerstand oder beides – und kennt die Augments, die ein bestimmtes Item
 aufwerten. Neu geordnet wird nur, wenn die Liste erscheint, nicht während sie gelesen wird. Im Spiel zeigt `InGameCoordinator+Augments` das
 Board, wenn `AugmentPickTracker` (LeagueKit, pur: Stufe 3/7/11/15 + tot/Brunnen) eine Wahl vermutet, bis zum Klick auf eine
-Karte (`ClickMonitor`, läuft nur solange die Liste offen ist), höchstens 25 s
+Karte (`ClickMonitor`, läuft nur solange die Liste offen ist), höchstens 45 s ab dem letzten Reroll
 (`isListDue`; die Wahl selbst bleibt bis zum Ende des Fensters offen); `AugmentLayout` füllt den freien Platz neben
 den Karten mit 1–4 Spalten. Mit Tab jederzeit.
 

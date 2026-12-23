@@ -132,17 +132,16 @@ extension InGameCoordinator {
         guard augmentPrompt != nil else { return cardClicks.stop() }
         let shownAt = ContinuousClock.now
         cardClicks.start { [weak self] point in
-            guard let self, let screen = gameScreen() else { return }
-            let age = shownAt.duration(to: .now)
-            // Brought back with ⌥A: the player is looking at the cards, so every click counts.
-            let isSettled = augmentOverride == .pinned || age > AugmentLayout.clickGrace
-            guard isSettled, AugmentLayout.isOnCards(point, screen: screen.frame) else {
-                // Debug level: shown while a log stream runs, never written to disk.
-                let position = AugmentLayout.cardPosition(of: point, screen: screen.frame)
-                let place = String(format: "x=%.2f y=%.2f", position.x, position.y), seconds = age.components.seconds
-                Self.augmentLog.debug("Click ignored \(place, privacy: .public) after \(seconds) s")
-                return
-            }
+            self?.handleClick(at: point, age: shownAt.duration(to: .now))
+        }
+    }
+
+    private func handleClick(at point: CGPoint, age: Duration) {
+        guard let screen = gameScreen() else { return }
+        // Brought back with ⌥A: the player is looking at the cards, so every click counts.
+        let isSettled = augmentOverride == .pinned || age > AugmentLayout.clickGrace
+        switch isSettled ? AugmentLayout.clickTarget(point, screen: screen.frame) : nil {
+        case .card:
             augmentTracker.cardClicked()
             if augmentOverride == .pinned {
                 augmentOverride = .auto
@@ -150,6 +149,14 @@ extension InGameCoordinator {
             let due = augmentTracker.isListDue
             Self.augmentLog.notice("Card clicked, list stays: \(due)")
             refreshAugmentOverlay()
+        case .reroll:
+            augmentTracker.cardRerolled()
+            Self.augmentLog.notice("Card rerolled after \(age.components.seconds) s")
+        case nil:
+            // Debug level: shown while a log stream runs, never written to disk.
+            let position = AugmentLayout.cardPosition(of: point, screen: screen.frame)
+            let place = String(format: "x=%.2f y=%.2f", position.x, position.y), seconds = age.components.seconds
+            Self.augmentLog.debug("Click ignored \(place, privacy: .public) after \(seconds) s")
         }
     }
 
