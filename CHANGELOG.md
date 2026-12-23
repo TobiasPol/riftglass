@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0
 - **New look.** Riftglass now takes its colours and its fracture from the app icon. In champ select the header puts
   your champion's artwork against your lane opponent's; the crack between them gives the side with the better
   head-to-head win rate more room. Cyan always means in your favour and red against you, also for red-green
@@ -24,7 +24,8 @@
 - **No more flashing augment list** when you level up just as you leave the fountain; that choice comes up at your next
   death. A click in the first three seconds, still meant for the fight, no longer hides the list.
 - **The augment list goes away sooner:** as soon as you click a card, at the latest 45 seconds after it
-  appeared or after your last reroll, instead of staying for the whole death. With several choices waiting it stays for each of them; <kbd>⌥A</kbd> brings it back.
+  appeared or after your last reroll, instead of staying for the whole death. With several choices waiting it stays
+  for each of them; <kbd>⌥A</kbd> brings it back.
 - **Recent form in the menu bar**: average KDA, CS/min and kill participation of your last games.
 - **Matchups for champions with several words in their name – fixed.** The matchup card, matchup build and
   head-to-head never loaded for Lee Sin, Miss Fortune, Wukong, Master Yi, Twisted Fate and seven others,
