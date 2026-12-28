@@ -23,13 +23,18 @@ public enum WAMPMessage: Equatable, Sendable {
         case UInt8(ascii: "0"):
             return parseWelcome(data)
         case UInt8(ascii: "8"):
-            guard uris.contains(where: { data.range(of: Data("\"uri\":\"\($0)\"".utf8)) != nil }) else {
+            guard uris.contains(where: { matchesPreFilter(data, uri: $0) }) else {
                 return nil
             }
             return parseEvent(data, keeping: uris)
         default:
             return nil
         }
+    }
+
+    private static func matchesPreFilter(_ data: Data, uri: String) -> Bool {
+        data.range(of: Data(uri.utf8)) != nil
+            || data.range(of: Data(uri.replacingOccurrences(of: "/", with: "\\/").utf8)) != nil
     }
 
     private static func parseWelcome(_ data: Data) -> WAMPMessage? {

@@ -36,6 +36,44 @@ public enum OPGGError: Error, Equatable {
     case unexpectedPage
 }
 
+/// Limits concurrent requests to OP.GG's MCP endpoint so bursts in champ select don't trip 503s.
+public actor OPGGRequestLimiter {
+    public static let shared = OPGGRequestLimiter(maxConcurrent: 2)
+
+    private let maxConcurrent: Int
+    private var active = 0
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    public init(maxConcurrent: Int = 2) {
+        self.maxConcurrent = max(1, maxConcurrent)
+    }
+
+    public func withPermit<T: Sendable>(_ operation: @Sendable () async throws -> T) async rethrows -> T {
+        await acquire()
+        defer { release() }
+        return try await operation()
+    }
+
+    private func acquire() async {
+        if active < maxConcurrent {
+            active += 1
+            return
+        }
+        await withCheckedContinuation { continuation in
+            waiters.append(continuation)
+        }
+    }
+
+    private func release() {
+        if let next = waiters.first {
+            waiters.removeFirst()
+            next.resume()
+        } else {
+            active = max(0, active - 1)
+        }
+    }
+}
+
 /// Minimal client for OP.GG's official public MCP server (`https://mcp-api.op.gg/mcp`).
 /// `tools/call` works statelessly, without an `initialize` handshake (docs/SPIKE.md).
 public struct OPGGClient: Sendable {
@@ -43,10 +81,16 @@ public struct OPGGClient: Sendable {
 
     private let poster: any HTTPPosting
     private let userAgent: String
+    private let limiter: OPGGRequestLimiter?
 
-    public init(poster: any HTTPPosting = URLSessionPoster(), userAgent: String = "Riftglass") {
+    public init(
+        poster: any HTTPPosting = URLSessionPoster(),
+        userAgent: String = "Riftglass",
+        limiter: OPGGRequestLimiter? = .shared
+    ) {
         self.poster = poster
         self.userAgent = userAgent
+        self.limiter = limiter
     }
 
     /// Calls a tool and returns its text output (OP.GG's class notation).
@@ -58,7 +102,14 @@ public struct OPGGClient: Sendable {
             "Accept": "application/json, text/event-stream",
             "User-Agent": userAgent
         ]
-        let data = try await poster.post(Self.endpoint, body: body, headers: headers)
+        let poster = poster
+        let data: Data = if let limiter {
+            try await limiter.withPermit {
+                try await poster.post(Self.endpoint, body: body, headers: headers)
+            }
+        } else {
+            try await poster.post(Self.endpoint, body: body, headers: headers)
+        }
         return try Self.text(fromResponse: data)
     }
 

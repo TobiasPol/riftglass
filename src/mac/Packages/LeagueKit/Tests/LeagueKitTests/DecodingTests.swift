@@ -90,6 +90,24 @@ struct DecodingTests {
         let encoded = try JSONEncoder().encode(JSONValue.array([.number(3), .number(2.5)]))
         #expect(String(data: encoded, encoding: .utf8) == "[3,2.5]")
     }
+
+    @Test func decodesGameflowTeamsAndRankedStats() throws {
+        let sessionJSON = #"""
+        {
+          "gameData": {
+            "teamOne": [{"puuid": "p1", "championId": 103, "summonerName": "Ahri"}],
+            "teamTwo": [{"puuid": "p2", "championId": 238, "riotId": "Zed#EUW"}]
+          }
+        }
+        """#
+        let session = try JSONDecoder().decode(GameflowSession.self, from: Data(sessionJSON.utf8))
+        #expect(session.gameData?.teamOne?.first?.puuid == "p1")
+        #expect(session.gameData?.teamTwo?.first?.riotId == "Zed#EUW")
+
+        let stats: LCURankedStats = try Fixture.decode("lcu/ranked-stats.json")
+        #expect(stats.entry(forQueue: "RANKED_SOLO_5x5") != nil)
+        #expect(stats.entry(forQueue: "RANKED_FLEX_SR") != nil)
+    }
 }
 
 struct WAMPMessageTests {
@@ -128,5 +146,21 @@ struct WAMPMessageTests {
         #expect(WAMPMessage.parse(Data(), keeping: uris) == nil)
         #expect(WAMPMessage.parse(Data("[8,\"x\"".utf8), keeping: uris) == nil)
         #expect(WAMPMessage.subscribe() == #"[5,"OnJsonApiEvent"]"#)
+    }
+
+    @Test func toleratesWhitespaceAndEscapedSlashesInURI() throws {
+        let spaced = #"[8,"OnJsonApiEvent",{"data":"ChampSelect","eventType":"Update","#
+            + #""uri" : "/lol-gameflow/v1/gameflow-phase"}]"#
+        guard case let .event(spacedEvent)? = WAMPMessage.parse(Data(spaced.utf8), keeping: uris) else {
+            Issue.record("expected spaced event"); return
+        }
+        #expect(try spacedEvent.decode(GameflowPhase.self) == .champSelect)
+
+        let escaped = #"[8,"OnJsonApiEvent",{"data":"Lobby","eventType":"Update","#
+            + #""uri":"\/lol-gameflow\/v1\/gameflow-phase"}]"#
+        guard case let .event(escapedEvent)? = WAMPMessage.parse(Data(escaped.utf8), keeping: uris) else {
+            Issue.record("expected escaped event"); return
+        }
+        #expect(try escapedEvent.decode(GameflowPhase.self) == .lobby)
     }
 }

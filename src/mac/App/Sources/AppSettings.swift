@@ -30,6 +30,11 @@ final class AppSettings {
         static let objectiveTimers = "objectiveTimersEnabled"
         static let recentGames = "recentGames"
         static let augmentPicks = "augmentPicks"
+        static let panelDockEdge = "panelDockEdge"
+        static let panelCollapsed = "panelCollapsed"
+        static let companionAlwaysDocked = "companionAlwaysDocked"
+        static let augmentCardScan = "augmentCardScanEnabled"
+        static let shopReadyHint = "shopReadyHintEnabled"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -122,6 +127,28 @@ final class AppSettings {
         didSet { defaults.set(onboardingCompleted, forKey: Key.onboarding) }
     }
 
+    var panelDockEdge: DockEdge {
+        didSet { defaults.set(panelDockEdge.rawValue, forKey: Key.panelDockEdge) }
+    }
+
+    var panelCollapsed: Bool {
+        didSet { defaults.set(panelCollapsed, forKey: Key.panelCollapsed) }
+    }
+
+    var companionAlwaysDocked: Bool {
+        didSet { defaults.set(companionAlwaysDocked, forKey: Key.companionAlwaysDocked) }
+    }
+
+    /// Single-shot ScreenCaptureKit + Vision OCR highlighting on offered ARAM: Mayhem augment cards.
+    var augmentCardScanEnabled: Bool {
+        didSet { defaults.set(augmentCardScanEnabled, forKey: Key.augmentCardScan) }
+    }
+
+    /// Compact "Ready: <item>" pill in the fountain when enough gold for the next planned item.
+    var shopReadyHintEnabled: Bool {
+        didSet { defaults.set(shopReadyHintEnabled, forKey: Key.shopReadyHint) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -129,7 +156,9 @@ final class AppSettings {
             Key.skillOverlay: true, Key.skillOffset: 0.20, Key.autoItemSet: true,
             Key.autoRunes: false, Key.briefing: true, Key.draftOptions: true,
             Key.augmentOverlay: true, Key.toggleKey: Int(HotkeyMonitor.toggleKeyCode),
-            Key.objectiveTimers: true
+            Key.objectiveTimers: true, Key.panelDockEdge: DockEdge.auto.rawValue,
+            Key.panelCollapsed: false, Key.companionAlwaysDocked: true,
+            Key.augmentCardScan: true, Key.shopReadyHint: true
         ])
         tabOverlayEnabled = defaults.bool(forKey: Key.tabOverlay)
         ranksEnabled = defaults.bool(forKey: Key.ranks)
@@ -146,6 +175,11 @@ final class AppSettings {
         augmentOverlayEnabled = defaults.bool(forKey: Key.augmentOverlay)
         augmentToggleKeyCode = Int64(defaults.integer(forKey: Key.toggleKey))
         objectiveTimersEnabled = defaults.bool(forKey: Key.objectiveTimers)
+        panelDockEdge = defaults.string(forKey: Key.panelDockEdge).flatMap(DockEdge.init(rawValue:)) ?? .auto
+        panelCollapsed = defaults.bool(forKey: Key.panelCollapsed)
+        companionAlwaysDocked = defaults.bool(forKey: Key.companionAlwaysDocked)
+        augmentCardScanEnabled = defaults.bool(forKey: Key.augmentCardScan)
+        shopReadyHintEnabled = defaults.bool(forKey: Key.shopReadyHint)
         lastQueue = defaults.data(forKey: Key.lastQueue).flatMap { try? JSONDecoder().decode(GameQueue.self, from: $0) }
         plannedBuild = defaults.data(forKey: Key.plannedBuild)
             .flatMap { try? JSONDecoder().decode(BuildOption.self, from: $0) }
@@ -153,58 +187,5 @@ final class AppSettings {
             .flatMap { try? JSONDecoder().decode([GameSummary].self, from: $0) } ?? []
         augmentPicks = defaults.data(forKey: Key.augmentPicks)
             .flatMap { try? JSONDecoder().decode([AugmentPickRecord].self, from: $0) } ?? []
-    }
-}
-
-enum ToggleShortcut: Int64, CaseIterable, Identifiable {
-    case optionA = 0
-    case optionG = 5
-    case optionZ = 6
-    case optionX = 7
-    case optionM = 46
-
-    var id: Int64 {
-        rawValue
-    }
-
-    var label: String {
-        switch self {
-        case .optionA: "⌥A"
-        case .optionG: "⌥G"
-        case .optionZ: "⌥Z"
-        case .optionX: "⌥X"
-        case .optionM: "⌥M"
-        }
-    }
-}
-
-extension AppSettings {
-    static let knownRegions = [
-        "EUW", "EUNE", "NA", "KR", "JP", "BR", "LAN", "LAS", "OCE", "TR", "RU", "SG", "TW", "VN", "ME"
-    ]
-    static let maxRecentGames = 10
-    static let maxAugmentPickGames = 50
-
-    var effectiveRegion: String? {
-        manualRegion ?? region
-    }
-
-    var toggleShortcutLabel: String {
-        ToggleShortcut(rawValue: augmentToggleKeyCode)?.label ?? "⌥A"
-    }
-
-    func recordGame(_ summary: GameSummary) {
-        let earlier = recentGames.first.map(summary.continues) == true ? recentGames.dropFirst() : recentGames[...]
-        recentGames = Array(([summary] + earlier).prefix(Self.maxRecentGames))
-    }
-
-    func updateLatestGame(_ summary: GameSummary) {
-        if let index = recentGames.firstIndex(where: { $0.id == summary.id }) {
-            var updated = recentGames
-            updated[index] = summary
-            recentGames = updated
-        } else {
-            recordGame(summary)
-        }
     }
 }

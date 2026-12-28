@@ -3,8 +3,8 @@ import os
 
 /// Polls the Live Client Data API (port 2999) once per second – only while a game runs.
 ///
-/// Never uses `allgamedata` (its event list grows all game). `snapshots()` only yields when the
-/// data changed, so the UI does not re-render for nothing.
+/// Never uses `allgamedata` (its event list grows all game). Snapshots tick at 1 Hz because
+/// `gameTime` advances continuously, driving objective countdowns and `AugmentPickTracker`.
 public actor LiveClient {
     public static let port = 2999
 
@@ -17,7 +17,7 @@ public actor LiveClient {
     public init(evaluator: LocalTrustEvaluator, interval: Duration = .seconds(1)) {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 2
-        configuration.httpMaximumConnectionsPerHost = 3
+        configuration.httpMaximumConnectionsPerHost = 4
         let delegate = LocalTrustDelegate(evaluator: evaluator, ports: [Self.port])
         session = URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
         self.interval = interval

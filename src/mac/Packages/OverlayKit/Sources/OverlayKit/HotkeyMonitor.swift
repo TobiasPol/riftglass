@@ -22,8 +22,16 @@ public final class HotkeyMonitor {
     /// Events are only reported while this returns true (e.g. the game is frontmost).
     public var isActive: () -> Bool = { true }
 
+    private final class CallbackBox: @unchecked Sendable {
+        weak var monitor: HotkeyMonitor?
+        init(_ monitor: HotkeyMonitor) {
+            self.monitor = monitor
+        }
+    }
+
     private nonisolated(unsafe) var tap: CFMachPort?
     private nonisolated(unsafe) var source: CFRunLoopSource?
+    private nonisolated(unsafe) var callbackBox: Unmanaged<CallbackBox>?
     private var isDown = false
     private let logger = Logger(subsystem: "de.polleydigital.riftglass", category: "Hotkey")
 
@@ -37,6 +45,7 @@ public final class HotkeyMonitor {
         if let source {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
         }
+        callbackBox?.release()
     }
 
     public static var hasPermission: Bool {
@@ -58,15 +67,17 @@ public final class HotkeyMonitor {
     public func start() -> Bool {
         guard tap == nil else { return true }
         let mask = CGEventMask(1 << CGEventType.keyDown.rawValue) | CGEventMask(1 << CGEventType.keyUp.rawValue)
+        let retained = Unmanaged.passRetained(CallbackBox(self))
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .tailAppendEventTap,
             options: .listenOnly,
             eventsOfInterest: mask,
             callback: hotkeyCallback,
-            userInfo: Unmanaged.passUnretained(self).toOpaque()
+            userInfo: retained.toOpaque()
         )
         else {
+            retained.release()
             logger.notice("Event tap not created – Input Monitoring missing")
             return false
         }
@@ -75,10 +86,11 @@ public final class HotkeyMonitor {
         CGEvent.tapEnable(tap: tap, enable: true)
         self.tap = tap
         self.source = source
+        callbackBox = retained
         return true
     }
 
-    /// Must be called before the monitor is released (the tap holds an unretained pointer).
+    /// Idempotent; safe to call multiple times before release.
     public func stop() {
         if let tap {
             CGEvent.tapEnable(tap: tap, enable: false)
@@ -87,6 +99,8 @@ public final class HotkeyMonitor {
         if let source {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
         }
+        callbackBox?.release()
+        callbackBox = nil
         tap = nil
         source = nil
         setDown(false)
@@ -126,6 +140,21 @@ public final class HotkeyMonitor {
         isDown = down
         onTabChange?(down)
     }
+
+    fileprivate nonisolated static func handleTapEvent(
+        _ type: CGEventType,
+        keyCode: Int64,
+        isRepeat: Bool,
+        flags: CGEventFlags,
+        refcon: UnsafeMutableRawPointer?
+    ) {
+        guard let refcon else { return }
+        let box = Unmanaged<CallbackBox>.fromOpaque(refcon).takeUnretainedValue()
+        // The tap's run loop source is on the main run loop.
+        MainActor.assumeIsolated {
+            box.monitor?.handle(type, keyCode: keyCode, isRepeat: isRepeat, flags: flags)
+        }
+    }
 }
 
 private func hotkeyCallback(
@@ -134,15 +163,10 @@ private func hotkeyCallback(
     event: CGEvent,
     refcon: UnsafeMutableRawPointer?
 ) -> Unmanaged<CGEvent>? {
-    if let refcon {
-        let monitor = Unmanaged<HotkeyMonitor>.fromOpaque(refcon).takeUnretainedValue()
-        let isKey = type == .keyDown || type == .keyUp
-        // Read plain values here; the CGEvent itself must not cross into the actor.
-        let keyCode = isKey ? event.getIntegerValueField(.keyboardEventKeycode) : 0
-        let isRepeat = isKey ? event.getIntegerValueField(.keyboardEventAutorepeat) != 0 : false
-        let flags = event.flags
-        // The tap's run loop source is on the main run loop.
-        MainActor.assumeIsolated { monitor.handle(type, keyCode: keyCode, isRepeat: isRepeat, flags: flags) }
-    }
+    let isKey = type == .keyDown || type == .keyUp
+    // Read plain values here; the CGEvent itself must not cross into the actor.
+    let keyCode = isKey ? event.getIntegerValueField(.keyboardEventKeycode) : 0
+    let isRepeat = isKey ? event.getIntegerValueField(.keyboardEventAutorepeat) != 0 : false
+    HotkeyMonitor.handleTapEvent(type, keyCode: keyCode, isRepeat: isRepeat, flags: event.flags, refcon: refcon)
     return Unmanaged.passUnretained(event)
 }

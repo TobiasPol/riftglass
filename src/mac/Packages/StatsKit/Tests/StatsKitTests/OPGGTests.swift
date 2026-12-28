@@ -111,6 +111,37 @@ struct OPGGBuildProviderTests {
 }
 
 struct OPGGClientTests {
+    actor ConcurrencyTracker {
+        private(set) var current = 0
+        private(set) var peak = 0
+
+        func enter() {
+            current += 1
+            peak = max(peak, current)
+        }
+
+        func leave() {
+            current -= 1
+        }
+    }
+
+    @Test func requestLimiterCapsConcurrency() async {
+        let limiter = OPGGRequestLimiter(maxConcurrent: 2)
+        let tracker = ConcurrencyTracker()
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0 ..< 6 {
+                group.addTask {
+                    await limiter.withPermit {
+                        await tracker.enter()
+                        try? await Task.sleep(for: .milliseconds(25))
+                        await tracker.leave()
+                    }
+                }
+            }
+        }
+        #expect(await tracker.peak <= 2)
+    }
+
     @Test func decodesErrorsAndServerSentEvents() throws {
         let rpcError = Data(#"{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"bad"}}"#.utf8)
         #expect(throws: OPGGError.rpc("bad")) { try OPGGClient.text(fromResponse: rpcError) }

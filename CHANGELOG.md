@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.11.0
+- **Native docked companion panel.** Follows League's client smoothly via Accessibility notifications (`AXObserver`)
+  across moves, resizes and macOS Spaces, stays docked outside champ select (optional), docks on either edge with a
+  collapse handle, and yields when other windows cover the client.
+- **Instant loading-screen ranks.** Preloads ranked stats directly from the LCU at game start (falling back to OP.GG
+  with a dedicated limiter and 30-minute cache) and shows a centred banner at the top of the loading screen before
+  spawn, never colliding with augment cards.
+- **ARAM: Mayhem – live augment card highlighting.** With Screen Recording allowed, Riftglass takes a single
+  screenshot of the 3 offered cards (never video) and uses on-device Vision OCR to highlight the strongest pick or
+  suggest a reroll right above the cards, falling back cleanly to a compact 2-column side list.
+- **Just-in-time HUD & ultrawide layout.** Strict overlay priority prevents overlap and loading-screen flashes. On
+  21:9 ultrawide monitors the Tab overlay docks in the right wing beside the scoreboard; the skill hint is a minimal
+  keycap pill; a fountain pill signals when your next planned item can be bought.
+- **Reliability & polish.** Scoped champ-select cancellation and generation guards prevent stale build flashes;
+  manual imports are preserved across updates; Mayhem spells auto-import even when runes are disabled;
+  keyboard-layout-aware shortcut key; cross-locale recent-game artwork; shared OP.GG request throttling; automatic
+  memory cache cleanup after games.
+
 ## 0.10.0
 - **New look.** Riftglass now takes its colours and its fracture from the app icon. In champ select the header puts
   your champion's artwork against your lane opponent's; the crack between them gives the side with the better

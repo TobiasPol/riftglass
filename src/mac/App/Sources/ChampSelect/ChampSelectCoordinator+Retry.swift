@@ -1,5 +1,13 @@
 import Foundation
+import LeagueKit
 import StatsKit
+
+struct ManualImports: Equatable {
+    let key: String
+    var runes = false
+    var spells = false
+    var items = false
+}
 
 /// Repeats what got no answer. Session updates arrive several times a second, so they must not trigger
 /// retries themselves; one timer, a little longer than `ResponseCache`'s pause, asks again for all of it.
@@ -25,6 +33,25 @@ extension ChampSelectCoordinator {
         }
     }
 
+    /// Clears disk and in-memory caches and refreshes Data Dragon if the client is connected.
+    func clearAllCaches() {
+        CacheManager.clearAll()
+        icons.clearMemory()
+        staticData = nil
+        staticDataCheckedAt = nil
+        championDetails = [:]
+        laneMeta = nil
+        laneMetaLoadedAt = nil
+        Task { [dataDragon, augmentLoader, loader] in
+            await dataDragon.clearMemory()
+            await augmentLoader.catalog.clearMemory()
+            await loader.forgetFailures()
+        }
+        if lcu != nil {
+            prepare(force: true)
+        }
+    }
+
     private func retryFailed() {
         reloadFailedBuilds()
         if briefing.failed {
@@ -47,6 +74,20 @@ extension ChampSelectCoordinator {
 
     private func reloadFailedBuilds() {
         guard buildsFailed, !isLoadingBuilds, let championId else { return }
-        Task { await loadBuilds(for: championId, session: session) }
+        startLoadingBuilds(for: championId, session: session)
+    }
+
+    func syncQueueFromSession(_ session: ChampSelectSession?, newChampion: Int?) {
+        guard let queueId = session?.queueId, queueId > 0, queue?.id != queueId else { return }
+        let detected = GameQueue(queueId: queueId)
+        if settings.lastQueue?.id != queueId {
+            settings.lastQueue = detected
+        }
+        // Fallback when the gameflow session was missed. A new champion loads with it anyway.
+        if newChampion == championId {
+            setQueue(detected)
+        } else {
+            queue = detected
+        }
     }
 }

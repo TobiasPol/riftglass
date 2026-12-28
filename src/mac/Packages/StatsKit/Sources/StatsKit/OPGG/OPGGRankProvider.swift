@@ -52,10 +52,16 @@ public enum RankQueue: String, Equatable, Sendable {
 /// Ranks via OP.GG's `lol_get_summoner_profile` – used for the loading screen, where the LCU is
 /// already closed and only the Riot IDs from the Live Client API are known.
 public struct OPGGRankProvider: Sendable {
+    public static let sharedLimiter = OPGGRequestLimiter(maxConcurrent: 4)
     private let client: OPGGClient
+    private let cache: ResponseCache
 
-    public init(client: OPGGClient = OPGGClient()) {
+    public init(
+        client: OPGGClient = OPGGClient(limiter: OPGGRankProvider.sharedLimiter),
+        cache: ResponseCache = ResponseCache(name: "opgg-ranks", timeToLive: 30 * 60)
+    ) {
         self.client = client
+        self.cache = cache
     }
 
     public func soloRank(gameName: String, tagLine: String, region: String) async throws -> PlayerRank {
@@ -68,16 +74,22 @@ public struct OPGGRankProvider: Sendable {
         region: String,
         preferredQueue: RankQueue = .solo
     ) async throws -> PlayerRank {
-        let text = try await client.callTool("lol_get_summoner_profile", arguments: [
-            "game_name": .string(gameName),
-            "tag_line": .string(tagLine),
-            "region": .string(region.uppercased()),
-            "desired_output_fields": .strings([
-                "data.summoner.league_stats[].{game_type,win,lose}",
-                "data.summoner.league_stats[].tier_info.{tier,division,lp}"
+        let normalizedRegion = region.uppercased()
+        let cacheKey = "\(normalizedRegion)-\(gameName.lowercased())-\(tagLine.lowercased())"
+        let value = try await cache.load(cacheKey) { text in
+            try OPGGNotation.parse(text)
+        } fetch: { [client] in
+            try await client.callTool("lol_get_summoner_profile", arguments: [
+                "game_name": .string(gameName),
+                "tag_line": .string(tagLine),
+                "region": .string(normalizedRegion),
+                "desired_output_fields": .strings([
+                    "data.summoner.league_stats[].{game_type,win,lose}",
+                    "data.summoner.league_stats[].tier_info.{tier,division,lp}"
+                ])
             ])
-        ])
-        return try Self.rank(from: OPGGNotation.parse(text), preferredQueue: preferredQueue)
+        }
+        return Self.rank(from: value, preferredQueue: preferredQueue)
     }
 
     static func soloRank(from value: NotationValue) -> PlayerRank {

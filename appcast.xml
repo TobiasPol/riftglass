@@ -3,6 +3,15 @@
     <channel>
         <title>Riftglass</title>
         <item>
+            <title>0.11.0</title>
+            <pubDate>Mon, 28 Dec 2026 14:49:19 +0100</pubDate>
+            <sparkle:version>61</sparkle:version>
+            <sparkle:shortVersionString>0.11.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/TobiasPol/riftglass/releases/download/v0.11.0/Riftglass-0.11.0.dmg" length="3682735" type="application/octet-stream" sparkle:edSignature="FX6tdn2zOJDZIGdE+d9Eg6mUx9i8WcyCnpxZcFqjFTEOn5Z/omF40KnfjzrrWf6OfNWN1Zwaulxgqo3wsg9JAQ=="/>
+        </item>
+        <item>
             <title>0.10.0</title>
             <pubDate>Wed, 23 Dec 2026 09:19:39 +0100</pubDate>
             <sparkle:version>58</sparkle:version>
@@ -23,19 +32,6 @@
                 <enclosure url="https://github.com/TobiasPol/riftglass/releases/download/v0.9.0/Riftglass46-35.delta" sparkle:deltaFrom="35" length="437790" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="XKy5MKkyfH+1JU86+acvuyUTEb4jZqdtVbwEzVlKbc9Y2IZDXl1Sgmscc78KZp/5ECh1G3iDEqmUI1cIRIiHAw=="/>
                 <enclosure url="https://github.com/TobiasPol/riftglass/releases/download/v0.9.0/Riftglass46-31.delta" sparkle:deltaFrom="31" length="497482" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="3aRJs9HJTgvGGYfx3pjMREWyTrz10mRnQvR+DPNmaP1UI39i85Vb8Xcw/cLS38+MUhT8pKukb0ljNsnmKiTCAA=="/>
                 <enclosure url="https://github.com/TobiasPol/riftglass/releases/download/v0.9.0/Riftglass46-27.delta" sparkle:deltaFrom="27" length="523486" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="6llBZJ2+fPFxxiJhGB7ZUzPoZ0MZJQuhw+xphwo+jT7TTPGuDl9fgclDGx+bZr5Kx5x7gTjrHQGtIuN9TpCXBg=="/>
-            </sparkle:deltas>
-        </item>
-        <item>
-            <title>0.8.0</title>
-            <pubDate>Sun, 22 Nov 2026 22:54:38 +0100</pubDate>
-            <sparkle:version>42</sparkle:version>
-            <sparkle:shortVersionString>0.8.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/TobiasPol/riftglass/releases/download/v0.8.0/Riftglass-0.8.0.dmg" length="3302878" type="application/octet-stream" sparkle:edSignature="YXZHpTYgfpFHgLHvIVHRoCfCY2ZgpLmZ8m1wuVITnmpRyy9vho/oCKufoy4a0wU2phGMDpjPDutmkgPapBDYCA=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/TobiasPol/riftglass/releases/download/v0.8.0/Riftglass42-35.delta" sparkle:deltaFrom="35" length="364814" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="93vM4bWv0ok/2Vp4jbVbbgIzUO9oAIIrINFueJOJWVPfMEnKq6tqiD1xlElyJMVe8UO90+aze3Azto3hw0T5Dg=="/>
-                <enclosure url="https://github.com/TobiasPol/riftglass/releases/download/v0.8.0/Riftglass42-31.delta" sparkle:deltaFrom="31" length="427822" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="Y20tFAgwTTGLxRZhrE6OOHgbQsIx5/zG+sZ7b9fxekdf26rqokc4yYDuKApDrDHZ4W/gxBpjXa0nqbTj48YPDQ=="/>
             </sparkle:deltas>
         </item>
     </channel>

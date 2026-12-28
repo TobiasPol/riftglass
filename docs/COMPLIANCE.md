@@ -40,9 +40,10 @@ Diese Datei ist verbindlich; Features, die hier als verboten stehen, werden nich
   dem Spiel bekannt (Riot: Overlays mit „static data that is available prior to the game“ erlaubt). Pro
   Seltenheit mehrere Optionen mit OP.GGs Tier (S, 1–5) –
   **nie Siegquoten** („Products cannot display win rates for Augments“, developer.riotgames.com/docs/lol),
-  nie eine einzelne Anweisung. Das Overlay erscheint anhand der eigenen Stufe und des eigenen Todes-Status
-  (Live Client); die angebotenen Karten werden **nicht** gelesen. Bildschirmaufnahme/OCR der Auswahlkarten
-  bleibt ausgeschlossen, bis Riot es bestätigt. Abschaltbar.
+  nie eine einzelne Anweisung. Optional liest Riftglass (vom Nutzer am 2026-12-28 ausdrücklich gewünscht)
+  einzelne Standbilder der 3 angebotenen Karten per `ScreenCaptureKit` (`SCScreenshotManager`, keine
+  Daueraufnahme) + Apple `Vision` OCR, um die passenden OP.GG-Tiers direkt über den Karten zu markieren.
+  Ohne Bildschirmaufnahme-Recht bleibt die Seitenliste aktiv. Abschaltbar.
 - Klick auf eine Augment-Karte (seit 2026-12-21): Solange die Liste offen ist, hört Riftglass linke Mausklicks mit
   (`ClickMonitor`, globaler NSEvent-Monitor: nur eine Kopie, kann nichts ändern oder senden) und blendet die Liste
   nach einem Klick im Kartenbereich aus; ein Klick auf einen Reroll-Button lässt sie länger stehen. Welche Karte es war, wird nicht ausgewertet; keine Eingabe-Automatisierung.

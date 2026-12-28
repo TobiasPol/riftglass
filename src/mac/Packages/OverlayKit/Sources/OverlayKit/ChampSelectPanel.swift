@@ -27,12 +27,8 @@ public final class ChampSelectPanel: NSPanel {
         contentView = FirstMouseHostingView(rootView: rootView)
     }
 
-    /// Never steal key/main status from the League client.
+    /// Never steal main status from the League client.
     override public var canBecomeMain: Bool {
-        false
-    }
-
-    override public var canBecomeKey: Bool {
         false
     }
 }

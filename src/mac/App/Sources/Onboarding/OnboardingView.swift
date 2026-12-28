@@ -23,6 +23,7 @@ struct OnboardingView: View {
             topic("In game") {
                 Text("Hold Tab to see ranks, CS/min and your build progress.")
                 InputMonitoringStep()
+                ScreenRecordingStep()
             }
             topic("Where the data comes from") {
                 Text("""

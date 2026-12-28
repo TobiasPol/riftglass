@@ -7,6 +7,8 @@ struct GameSummary: Codable, Equatable, Identifiable {
     let gameId: Int64?
     let playedAt: Date
     let championName: String
+    let championKey: String?
+    let championId: Int?
     let kills: Int
     let deaths: Int
     let assists: Int
@@ -24,6 +26,8 @@ struct GameSummary: Codable, Equatable, Identifiable {
         gameId: Int64? = nil,
         playedAt: Date = Date(),
         championName: String,
+        championKey: String? = nil,
+        championId: Int? = nil,
         kills: Int,
         deaths: Int,
         assists: Int,
@@ -40,6 +44,8 @@ struct GameSummary: Codable, Equatable, Identifiable {
         self.gameId = gameId
         self.playedAt = playedAt
         self.championName = championName
+        self.championKey = championKey
+        self.championId = championId
         self.kills = kills
         self.deaths = deaths
         self.assists = assists
@@ -58,6 +64,7 @@ struct GameSummary: Codable, Equatable, Identifiable {
         guard let me = snapshot.me, snapshot.stats.gameTime > 60 else { return nil }
         self.init(
             championName: me.championName,
+            championKey: me.championKey,
             kills: me.scores.kills,
             deaths: me.scores.deaths,
             assists: me.scores.assists,
@@ -68,11 +75,13 @@ struct GameSummary: Codable, Equatable, Identifiable {
         )
     }
 
-    init?(endOfGame stats: EndOfGameStats, championName: String) {
+    init?(endOfGame stats: EndOfGameStats, championName: String, championKey: String? = nil) {
         guard let kills = stats.kills, let deaths = stats.deaths, let assists = stats.assists else { return nil }
         self.init(
             gameId: stats.gameId,
             championName: championName,
+            championKey: championKey,
+            championId: stats.championId,
             kills: kills,
             deaths: deaths,
             assists: assists,
@@ -93,6 +102,8 @@ struct GameSummary: Codable, Equatable, Identifiable {
             gameId: stats.gameId ?? gameId,
             playedAt: playedAt,
             championName: championName,
+            championKey: championKey,
+            championId: stats.championId ?? championId,
             kills: stats.kills ?? kills,
             deaths: stats.deaths ?? deaths,
             assists: stats.assists ?? assists,

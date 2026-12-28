@@ -19,7 +19,7 @@ final class ChampSelectCoordinator {
 
     private(set) var session: ChampSelectSession?
     /// Detected queue; from the gameflow session, else from champ select's `queueId`.
-    private(set) var queue: GameQueue?
+    var queue: GameQueue?
     private(set) var championId: Int?
     var role: Role?
     /// Manual lane selection overriding LCU / OP.GG default in champ select.
@@ -36,9 +36,14 @@ final class ChampSelectCoordinator {
     var buildsFailed = false
     /// Pending repetition of whatever failed (`ChampSelectCoordinator+Retry`).
     @ObservationIgnored var retryTask: Task<Void, Never>?
-    private(set) var staticData: StaticData?
+    @ObservationIgnored var buildsTask: Task<Void, Never>?
+    @ObservationIgnored var buildsGeneration = 0
+    @ObservationIgnored var augmentsTask: Task<Void, Never>?
+    /// Manual imports already performed for the current game + champion.
+    @ObservationIgnored var manualImports: ManualImports?
+    var staticData: StaticData?
     /// When the patch of `staticData` was last compared with Riot's newest one.
-    @ObservationIgnored private var staticDataCheckedAt: Date?
+    @ObservationIgnored var staticDataCheckedAt: Date?
     /// OP.GG statistics of the own champion in its lane (`ChampSelectCoordinator+Insights`).
     var insight: ChampionInsight?
     @ObservationIgnored var insightKey: String?
@@ -83,8 +88,6 @@ final class ChampSelectCoordinator {
     @ObservationIgnored var importChain: Task<Void, Never>?
     @ObservationIgnored private(set) var lcu: LCUClient?
     @ObservationIgnored private(set) var actions: ChampSelectActions?
-    @ObservationIgnored private var panel: ChampSelectPanel?
-    @ObservationIgnored private var dock: ClientDockController?
     @ObservationIgnored var staticDataTask: Task<Void, Never>?
     @ObservationIgnored let logger = Logger(subsystem: "de.polleydigital.riftglass", category: "ChampSelect")
 
@@ -109,14 +112,20 @@ final class ChampSelectCoordinator {
     /// Reloads builds when the mode or the statistics queue (Solo vs. Flex) changes while a champion
     /// is selected, so no builds of the previous queue are shown or auto-imported.
     func setQueue(_ newQueue: GameQueue?) {
-        guard let newQueue, newQueue != queue else { return }
+        guard let newQueue else {
+            if session == nil {
+                queue = nil
+            }
+            return
+        }
+        guard newQueue != queue else { return }
         let old = effectiveQueue
         queue = newQueue
         if Self.buildKey(newQueue) != Self.buildKey(old), let championId {
             builds = []
             augmentBoard = nil
             resetInsight()
-            Task { await loadBuilds(for: championId, session: session) }
+            startLoadingBuilds(for: championId, session: session)
         }
         updateBriefing()
     }
@@ -156,21 +165,19 @@ final class ChampSelectCoordinator {
         }
     }
 
-    func activate(clientPID: pid_t) {
+    func activate() {
         prepare()
-        if panel == nil {
-            let panel = ChampSelectPanel(rootView: ChampSelectView(coordinator: self))
-            self.panel = panel
-            dock = ClientDockController(panel: panel)
-        }
         plannedBuild = nil
         lastAugmentBoard = nil
-        dock?.start(clientPID: clientPID)
     }
 
-    /// Hides the panel. `plannedBuild` and `lastAugmentBoard` survive for the game.
+    /// Resets champ select state. `plannedBuild` and `lastAugmentBoard` survive for the game.
     func deactivate() {
-        dock?.stop()
+        buildsTask?.cancel()
+        buildsTask = nil
+        buildsGeneration += 1
+        augmentsTask?.cancel()
+        augmentsTask = nil
         session = nil
         championId = nil
         role = nil
@@ -184,6 +191,7 @@ final class ChampSelectCoordinator {
         retryTask?.cancel()
         retryTask = nil
         autoImportedKey = nil
+        manualImports = nil
         activeImportToken = nil
         briefing = ChampSelectBriefing()
         draft = DraftAdvice()
@@ -196,22 +204,12 @@ final class ChampSelectCoordinator {
         actionState = .idle
     }
 
+    /// Wait for updates from `ChampSelectSession`.
     func update(session: ChampSelectSession?) {
         self.session = session
         defer { updateBriefing() }
         let newChampion = session?.localChampionId
-        if let queueId = session?.queueId, queueId > 0, queue?.id != queueId {
-            let detected = GameQueue(queueId: queueId)
-            if settings.lastQueue?.id != queueId {
-                settings.lastQueue = detected
-            }
-            // Fallback when the gameflow session was missed. A new champion loads with it anyway.
-            if newChampion == championId {
-                setQueue(detected)
-            } else {
-                queue = detected
-            }
-        }
+        syncQueueFromSession(session, newChampion: newChampion)
         // A lane swap with a teammate keeps the champion but needs the other lane's build.
         let newRole = Role(lcuPosition: session?.localPosition)
         guard newChampion != championId || newRole != assignedRole else {
@@ -220,6 +218,8 @@ final class ChampSelectCoordinator {
         }
         if newChampion != championId {
             augmentBoard = nil
+            augmentsTask?.cancel()
+            augmentsTask = nil
         }
         if newRole != assignedRole {
             manualRole = nil
@@ -230,8 +230,11 @@ final class ChampSelectCoordinator {
         builds = []
         resetInsight()
         if let newChampion {
-            Task { await loadBuilds(for: newChampion, session: session) }
+            startLoadingBuilds(for: newChampion, session: session)
         } else {
+            buildsTask?.cancel()
+            buildsTask = nil
+            buildsGeneration += 1
             isLoadingBuilds = false
             buildsFailed = false
             role = nil

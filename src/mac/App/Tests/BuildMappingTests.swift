@@ -1,3 +1,4 @@
+import Foundation
 import LeagueKit
 @testable import Riftglass
 import StatsKit
@@ -70,5 +71,60 @@ struct BuildMappingTests {
             [general], matchup: general, championKey: "Ahri", role: .middle, queue: .ranked
         )
         #expect(identical == [general])
+    }
+
+    @MainActor
+    @Test func autoImportSkipsWhenBrowsingManualRoleOrAfterManualImport() throws {
+        let suite = "de.polleydigital.riftglass.tests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let settings = AppSettings(defaults: defaults)
+        settings.autoImportItemSet = true
+        settings.autoImportRunes = true
+        let coordinator = ChampSelectCoordinator(settings: settings)
+        let json = #"{"gameId":42,"localPlayerCellId":0,"#
+            + #""myTeam":[{"cellId":0,"championId":103,"assignedPosition":"MIDDLE"}]}"#
+        let session = try JSONDecoder().decode(ChampSelectSession.self, from: Data(json.utf8))
+        coordinator.update(session: session)
+        coordinator.builds = [sampleBuild(spells: [4, 14])]
+        coordinator.isLoadingBuilds = false
+
+        // Normal lock-in plans items + runes + spells.
+        let plan = try #require(coordinator.autoImportPlan())
+        #expect(plan.items && plan.runes && plan.spells)
+
+        // Browsing another role tab suppresses auto-import completely.
+        coordinator.manualRole = .top
+        #expect(coordinator.autoImportPlan() == nil)
+        coordinator.manualRole = nil
+
+        // Manual imports suppress re-importing those steps.
+        coordinator.manualImports = ManualImports(key: "42-103", runes: true, spells: true, items: false)
+        let partial = try #require(coordinator.autoImportPlan())
+        #expect(partial.items && !partial.runes && !partial.spells)
+    }
+
+    @MainActor
+    @Test func mayhemAutoImportsSpellsWithoutRunePages() throws {
+        let suite = "de.polleydigital.riftglass.tests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let settings = AppSettings(defaults: defaults)
+        settings.autoImportItemSet = true
+        settings.autoImportRunes = true
+        let coordinator = ChampSelectCoordinator(settings: settings)
+        coordinator.setQueue(GameQueue(id: 2400, mode: .aramMayhem, mapId: 12))
+        let json = #"{"gameId":77,"queueId":2400,"localPlayerCellId":0,"myTeam":[{"cellId":0,"championId":103}]}"#
+        let session = try JSONDecoder().decode(ChampSelectSession.self, from: Data(json.utf8))
+        coordinator.update(session: session)
+        coordinator.builds = [sampleBuild(spells: [4, 32], queue: .aram)]
+        coordinator.isLoadingBuilds = false
+
+        let plan = try #require(coordinator.autoImportPlan())
+        #expect(!plan.runes)
+        #expect(plan.spells)
+        #expect(plan.items)
     }
 }

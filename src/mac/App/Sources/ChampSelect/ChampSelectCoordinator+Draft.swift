@@ -133,8 +133,9 @@ extension ChampSelectCoordinator {
         async let pickable = input.isPickPending ? sources.pickable() : nil
         async let allies = sources.allySynergies(input, meta: meta, directory: directory)
         async let opponentCounters = sources.laneCounters(championRef(opponent?.championId), input)
-        async let yourCounters = input.isBanPending ? sources
-            .laneCounters(championRef(input.ownChampionId), input) : nil
+        async let yourCounters = resolveOwnCounters(
+            input: input, cached: matchingOwnCounters(for: input), sources: sources
+        )
         var picks = DraftContexts.pick(input, meta: meta, directory: directory, data: data)
         picks.available = await pickable
         picks.allies = await allies
@@ -143,6 +144,17 @@ extension ChampSelectCoordinator {
         picks.mastery = mastery
         var bans = DraftContexts.ban(input, meta: meta, directory: directory)
         bans.yourCounters = await yourCounters
+        await applyDraftResults(input: input, picks: picks, bans: bans, opponent: opponent, sources: sources)
+    }
+
+    private func applyDraftResults(
+        input: DraftInput,
+        picks: PickContext,
+        bans: BanContext,
+        opponent: LaneAssigner.Assignment?,
+        sources: DraftSources
+    ) async {
+        let key = input.key
         guard key == draft.key else { return }
         draft.role = input.role
         draft.opponent = opponent
@@ -192,5 +204,23 @@ extension ChampSelectCoordinator {
 
     static func directory(_ data: StaticData) -> ChampionDirectory {
         ChampionDirectory(data.championsById.map { .init(id: $0.key, name: $0.value.name, key: $0.value.id) })
+    }
+
+    private func matchingOwnCounters(for input: DraftInput) -> LaneCounters? {
+        guard let ownId = input.ownChampionId,
+              let insight,
+              insightKey == "\(ownId)-\(input.role.rawValue)-\(input.queue.rawValue)"
+        else { return nil }
+        return insight.counters
+    }
+
+    private func resolveOwnCounters(
+        input: DraftInput,
+        cached: LaneCounters?,
+        sources: DraftSources
+    ) async -> LaneCounters? {
+        guard input.isBanPending else { return nil }
+        if let cached { return cached }
+        return await sources.laneCounters(championRef(input.ownChampionId), input)
     }
 }
