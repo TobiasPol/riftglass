@@ -76,6 +76,10 @@ public actor AugmentCatalog {
         cacheFile = cacheDirectory.appending(path: "cherry-augments-\(locale).json")
     }
 
+    public func clearMemory() {
+        loaded = nil
+    }
+
     /// All augments with a rarity, by ID.
     public func augments() async throws -> [Int: AugmentInfo] {
         if let loaded, now() < loaded.validUntil {

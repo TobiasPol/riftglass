@@ -30,19 +30,21 @@ struct LastGameView: View {
 
     @ViewBuilder
     private var artwork: some View {
-        if let id = champSelect.championId(named: game.championName) {
-            ChampionArt(championId: id, champSelect: champSelect)
-                .frame(width: 320, height: 320)
-                .offset(y: -40)
-                .frame(width: 320, height: 104, alignment: .top)
-                .overlay {
-                    LinearGradient(
-                        colors: [Palette.onFacet.opacity(0.1), Palette.onFacet.opacity(0.9)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                }
-                .clipped()
+        if let id = champSelect.championId(for: game) {
+            GeometryReader { proxy in
+                ChampionArt(championId: id, champSelect: champSelect)
+                    .frame(width: proxy.size.width, height: max(proxy.size.width, 104))
+                    .offset(y: -40)
+                    .frame(width: proxy.size.width, height: 104, alignment: .top)
+                    .overlay {
+                        LinearGradient(
+                            colors: [Palette.onFacet.opacity(0.1), Palette.onFacet.opacity(0.9)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    }
+                    .clipped()
+            }
         } else {
             Palette.raised
         }
@@ -122,13 +124,19 @@ struct RecentGamesView: View {
     }
 
     private func key(of game: GameSummary) -> String {
-        champSelect.championId(named: game.championName).map(champSelect.key(of:)) ?? ""
+        game.championKey ?? champSelect.championId(for: game).map(champSelect.key(of:)) ?? ""
     }
 }
 
-private extension ChampSelectCoordinator {
-    /// Summaries only store the name, in the language it was played in.
-    func championId(named name: String) -> Int? {
-        staticData?.championsById.first { $0.value.name == name }?.key
+extension ChampSelectCoordinator {
+    /// Resolves a summary's champion across languages: stored ID first, then Data Dragon key, then name.
+    func championId(for game: GameSummary) -> Int? {
+        if let id = game.championId {
+            return id
+        }
+        if let key = game.championKey, let champ = staticData?.champion(key: key), let id = Int(champ.key) {
+            return id
+        }
+        return staticData?.championsById.first { $0.value.name == game.championName }?.key
     }
 }

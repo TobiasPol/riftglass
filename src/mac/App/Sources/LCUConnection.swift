@@ -86,8 +86,17 @@ final class LCUConnection {
     /// Initial queue after (re)subscribing; later changes arrive as gameflow-session events. Outside a
     /// lobby the client answers 404 ("No gameflow session exists"), which just means "no queue".
     private func refreshQueue(_ client: LCUClient) async {
-        if let queue = try? await client.currentQueue(), !Task.isCancelled {
-            handler(.queue(queue))
+        do {
+            let queue = try await client.currentQueue()
+            if !Task.isCancelled {
+                handler(.queue(queue))
+            }
+        } catch LCUError.http(status: 404, _) {
+            if !Task.isCancelled {
+                handler(.queue(nil))
+            }
+        } catch {
+            // Keep existing queue on transient errors.
         }
     }
 
@@ -98,8 +107,10 @@ final class LCUConnection {
                 handler(.phase(phase))
             }
         case "/lol-gameflow/v1/session":
-            // The session briefly reports queue -1 while a lobby is created; keep the last real queue.
-            if event.eventType != .delete, let queue = try? event.decode(GameflowSession.self).queue {
+            if event.eventType == .delete {
+                handler(.queue(nil))
+            } else if let queue = try? event.decode(GameflowSession.self).queue {
+                // The session briefly reports queue -1 while a lobby is created; keep the last real queue.
                 handler(.queue(queue))
             }
         case "/lol-champ-select/v1/session":

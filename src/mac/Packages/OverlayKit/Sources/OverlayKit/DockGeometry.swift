@@ -23,9 +23,33 @@ public struct WindowInfo: Equatable, Sendable {
     }
 }
 
+/// Preferred side for docking the companion panel relative to the League client.
+public enum DockEdge: String, Codable, CaseIterable, Sendable {
+    case auto, right, left
+}
+
+/// The edge on which the panel was actually placed.
+public enum PlacedEdge: Equatable, Sendable {
+    case left, right
+}
+
+/// Result of computing a docked panel frame, including placement metadata.
+public struct DockPlacement: Equatable, Sendable {
+    public let frame: CGRect
+    public let edge: PlacedEdge
+    public let overlapsClient: Bool
+
+    public init(frame: CGRect, edge: PlacedEdge, overlapsClient: Bool) {
+        self.frame = frame
+        self.edge = edge
+        self.overlapsClient = overlapsClient
+    }
+}
+
 /// Pure geometry for docking – no AppKit state, fully unit-testable.
 public enum DockGeometry {
     public static let minimumClientSize = CGSize(width: 400, height: 300)
+    private static let occlusionThreshold: CGFloat = 0.75
 
     /// The client window: largest normal-layer window of `pid`. Window names are empty without
     /// screen-recording permission (docs/SPIKE.md), so they are not used.
@@ -84,5 +108,78 @@ public enum DockGeometry {
         let maxX = max(screen.minX, screen.maxX - panelSize.width)
         let x = min(max(screen.minX, client.maxX - panelSize.width - gap), maxX)
         return CGRect(x: x, y: y, width: panelSize.width, height: height)
+    }
+
+    /// Computes docked panel placement matching the client height (capped by `screen.height`).
+    /// Prefers `preferredEdge`, falls back to the opposite edge, and finally inside the preferred edge.
+    public static func dockedPlacement(
+        client: CGRect,
+        expandedWidth: CGFloat = 340,
+        collapsed: Bool = false,
+        collapsedWidth: CGFloat = 34,
+        preferredEdge: DockEdge = .auto,
+        screen: CGRect,
+        gap: CGFloat = 8
+    ) -> DockPlacement {
+        let width = collapsed ? collapsedWidth : expandedWidth
+        let height = min(client.height, screen.height)
+        let maxY = max(screen.minY, screen.maxY - height)
+        let y = min(max(screen.minY, client.maxY - height), maxY)
+        let fits: (CGRect) -> Bool = { $0.minX >= screen.minX && $0.maxX <= screen.maxX }
+
+        let right = CGRect(x: client.maxX + gap, y: y, width: width, height: height)
+        let left = CGRect(x: client.minX - gap - width, y: y, width: width, height: height)
+        if preferredEdge == .left {
+            if fits(left) { return DockPlacement(frame: left, edge: .left, overlapsClient: false) }
+            if fits(right) { return DockPlacement(frame: right, edge: .right, overlapsClient: false) }
+            let x = max(screen.minX, min(client.minX + gap, screen.maxX - width))
+            return DockPlacement(
+                frame: CGRect(x: x, y: y, width: width, height: height),
+                edge: .left,
+                overlapsClient: true
+            )
+        }
+        if fits(right) { return DockPlacement(frame: right, edge: .right, overlapsClient: false) }
+        if fits(left) { return DockPlacement(frame: left, edge: .left, overlapsClient: false) }
+        let maxX = max(screen.minX, screen.maxX - width)
+        let x = min(max(screen.minX, client.maxX - width - gap), maxX)
+        return DockPlacement(
+            frame: CGRect(x: x, y: y, width: width, height: height),
+            edge: .right,
+            overlapsClient: true
+        )
+    }
+
+    /// Returns true if the client window is present in `windows` (front-to-back CG order) and less
+    /// than 75% occluded by normal-layer windows of other apps (ignoring `ignoringPIDs`).
+    public static func isClientVisible(
+        in windows: [WindowInfo],
+        pid: pid_t,
+        ignoringPIDs: Set<pid_t> = []
+    ) -> Bool {
+        guard let client = clientWindow(in: windows, pid: pid),
+              let clientIndex = windows.firstIndex(of: client)
+        else { return false }
+        let clientArea = client.bounds.width * client.bounds.height
+        guard clientArea > 0 else { return false }
+
+        var coveredArea: CGFloat = 0
+        for window in windows[..<clientIndex] {
+            guard window.layer == 0,
+                  window.ownerPID != pid,
+                  !ignoringPIDs.contains(window.ownerPID)
+            else { continue }
+            let overlap = window.bounds.intersection(client.bounds)
+            guard !overlap.isNull else { continue }
+            let area = overlap.width * overlap.height
+            if area >= clientArea * occlusionThreshold {
+                return false
+            }
+            coveredArea = min(clientArea, coveredArea + area)
+            if coveredArea >= clientArea * occlusionThreshold {
+                return false
+            }
+        }
+        return true
     }
 }

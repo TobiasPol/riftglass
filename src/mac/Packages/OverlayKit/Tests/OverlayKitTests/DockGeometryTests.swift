@@ -82,4 +82,46 @@ struct DockGeometryTests {
         ]
         #expect(DockGeometry.largestWindow(in: windows, pid: 5)?.bounds.width == 3440)
     }
+
+    @Test func dockedPlacementMatchesClientHeightAndHonorsEdgePreference() {
+        let client = CGRect(x: 600, y: 200, width: 1600, height: 900)
+        let right = DockGeometry.dockedPlacement(client: client, preferredEdge: .auto, screen: screen)
+        #expect(right.edge == .right)
+        #expect(!right.overlapsClient)
+        #expect(right.frame == CGRect(x: 2208, y: 200, width: 340, height: 900))
+
+        let left = DockGeometry.dockedPlacement(client: client, preferredEdge: .left, screen: screen)
+        #expect(left.edge == .left)
+        #expect(!left.overlapsClient)
+        #expect(left.frame == CGRect(x: 252, y: 200, width: 340, height: 900))
+
+        let collapsed = DockGeometry.dockedPlacement(
+            client: client, collapsed: true, collapsedWidth: 34, preferredEdge: .right, screen: screen
+        )
+        #expect(collapsed.frame.width == 34)
+        #expect(collapsed.frame.height == 900)
+
+        let laptop = CGRect(x: 0, y: 0, width: 1512, height: 900)
+        let overlap = DockGeometry.dockedPlacement(
+            client: CGRect(x: 100, y: 0, width: 1280, height: 720), preferredEdge: .right, screen: laptop
+        )
+        #expect(overlap.overlapsClient)
+        #expect(overlap.edge == .right)
+        #expect(laptop.contains(overlap.frame))
+    }
+
+    @Test func isClientVisibleChecksZOrderOcclusionAndIgnoredPIDs() {
+        let client = WindowInfo(ownerPID: 10, layer: 0, bounds: CGRect(x: 100, y: 100, width: 1200, height: 800))
+        let secondMonitor = WindowInfo(
+            ownerPID: 20, layer: 0, bounds: CGRect(x: 2000, y: 100, width: 1000, height: 800)
+        )
+        let ownSettings = WindowInfo(ownerPID: 99, layer: 0, bounds: CGRect(x: 100, y: 100, width: 1200, height: 800))
+        let coveringApp = WindowInfo(ownerPID: 30, layer: 0, bounds: CGRect(x: 100, y: 100, width: 1100, height: 750))
+
+        #expect(DockGeometry.isClientVisible(in: [secondMonitor, client], pid: 10))
+        #expect(DockGeometry.isClientVisible(in: [ownSettings, client], pid: 10, ignoringPIDs: [99]))
+        #expect(!DockGeometry.isClientVisible(in: [coveringApp, client], pid: 10))
+        #expect(DockGeometry.isClientVisible(in: [client, coveringApp], pid: 10))
+        #expect(!DockGeometry.isClientVisible(in: [secondMonitor], pid: 10))
+    }
 }

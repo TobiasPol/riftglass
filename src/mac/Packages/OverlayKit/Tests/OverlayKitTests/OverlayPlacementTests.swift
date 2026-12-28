@@ -64,6 +64,19 @@ struct OverlayPlacementTests {
         #expect(OverlayPanel.origin(for: .bottomFraction(0.2), size: size, in: screen) == CGPoint(x: 400, y: 200))
     }
 
+    @Test func cardHeaderBarCentresAboveCardsAndClamps() {
+        let anchor = OverlayPanel.Anchor.cardHeaderBar(clearHalfWidth: 0.5, topFraction: 0.175)
+        let wide = CGRect(x: 0, y: 0, width: 3440, height: 1440)
+        let wideSize = CGSize(width: 1400, height: 70)
+        let wideOrigin = OverlayPanel.origin(for: anchor, size: wideSize, in: wide)
+        #expect(abs(wideOrigin.x - (wide.midX - wideSize.width / 2)) < 0.5)
+        #expect(abs(wideOrigin.y - (wide.maxY - wide.height * 0.175)) < 0.5)
+
+        let narrow = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let clampedOrigin = OverlayPanel.origin(for: anchor, size: CGSize(width: 1600, height: 70), in: narrow)
+        #expect(clampedOrigin.x == 16)
+    }
+
     @Test func plainTabRejectsCommandControlAndOption() {
         #expect(HotkeyMonitor.isPlainTab([]))
         #expect(HotkeyMonitor.isPlainTab(.maskShift))

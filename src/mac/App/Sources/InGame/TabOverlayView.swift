@@ -6,36 +6,75 @@ import SwiftUI
 /// No `Material` blur in game (GPU cost); a solid translucent background instead.
 struct TabOverlayView: View {
     let coordinator: InGameCoordinator
+    var compactSide = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             if let snapshot = coordinator.snapshot {
-                TeamsTable(snapshot: snapshot, coordinator: coordinator)
-                if let me = snapshot.me, hasMetrics(me: me, snapshot: snapshot) {
-                    MyGameRow(me: me, snapshot: snapshot, coordinator: coordinator)
-                }
-                let timers = coordinator.settings.objectiveTimersEnabled
-                    ? ObjectiveTimerTracker.activeTimers(
-                        from: snapshot.events,
-                        players: snapshot.players,
-                        at: snapshot.stats.gameTime
-                    )
-                    : []
-                if !timers.isEmpty {
-                    ObjectivesBar(timers: timers, gameTime: snapshot.stats.gameTime)
-                }
-                // ARAM: Mayhem – always reachable, also when the automatic list guessed the timing wrong.
-                if let board = coordinator.augmentBoard, !board.isEmpty {
-                    AugmentColumnsView(board: board, limit: 5, icons: coordinator.champSelect.icons, iconSize: 20)
-                }
+                content(snapshot)
+            } else {
+                Text("Waiting for live game data…")
+                    .font(.reading)
+                    .foregroundStyle(Palette.secondaryText)
+                    .frame(maxWidth: .infinity, minHeight: 56)
             }
+            footer
+        }
+        .padding(SheetMetrics.margin)
+        .frame(width: compactSide ? 480 : 620)
+        .sheet()
+        .overlay(
+            RoundedRectangle(cornerRadius: SheetMetrics.cornerRadius, style: .continuous)
+                .strokeBorder(Palette.line)
+        )
+    }
+
+    /// 16:9: teams first, like League's own board. 21:9: League's board sits beside, so the player's
+    /// own numbers lead and the teams close the column.
+    @ViewBuilder
+    private func content(_ snapshot: LiveGameSnapshot) -> some View {
+        if !compactSide {
+            TeamsTable(snapshot: snapshot, coordinator: coordinator)
+        }
+        if let me = snapshot.me, hasMetrics(me: me, snapshot: snapshot) {
+            // The own row lies on the raised plane, as everywhere in the app.
+            MyGameRow(me: me, snapshot: snapshot, coordinator: coordinator)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background(Palette.raised, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
+        let timers = coordinator.settings.objectiveTimersEnabled
+            ? ObjectiveTimerTracker.activeTimers(
+                from: snapshot.events,
+                players: snapshot.players,
+                at: snapshot.stats.gameTime
+            )
+            : []
+        if !timers.isEmpty {
+            ObjectivesBar(timers: timers, gameTime: snapshot.stats.gameTime)
+        }
+        // ARAM: Mayhem – always reachable, also when the automatic list guessed the timing wrong.
+        if let board = coordinator.augmentBoard, !board.isEmpty {
+            AugmentColumnsView(
+                board: board,
+                limit: compactSide ? 4 : 5,
+                icons: coordinator.champSelect.icons,
+                iconSize: 20
+            )
+        }
+        if compactSide {
+            TeamsTable(snapshot: snapshot, coordinator: coordinator)
+        }
+    }
+
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Rectangle().fill(Palette.line).frame(height: 1).accessibilityHidden(true)
             Text("Ranks: OP.GG. \(Disclaimer.short)")
                 .font(.note)
                 .foregroundStyle(Palette.tertiaryText)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(SheetMetrics.margin)
-        .frame(width: 620)
-        .sheet()
     }
 
     private func hasMetrics(me: LivePlayer, snapshot: LiveGameSnapshot) -> Bool {
@@ -58,7 +97,7 @@ private struct MyGameRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 28) {
+        HStack(alignment: .top, spacing: 22) {
             if let cs = InGameAnalysis.csPerMinute(me, gameTime: snapshot.stats.gameTime) {
                 metric(
                     "CS/min",
@@ -107,13 +146,16 @@ private struct MyGameRow: View {
 
     private func metric(_ title: LocalizedStringKey, value: String, detail: String?, good: Bool?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).font(.label).foregroundStyle(Palette.secondaryText)
+            Text(title).font(.label).foregroundStyle(Palette.secondaryText).lineLimit(1)
             Text(value).font(.figure(24))
                 .foregroundStyle(good.map { $0 ? Palette.favour : Palette.against } ?? Palette.text)
+                .lineLimit(1)
             if let detail {
                 Text(detail).font(.note).foregroundStyle(Palette.tertiaryText)
+                    .lineLimit(1).truncationMode(.tail)
             }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 

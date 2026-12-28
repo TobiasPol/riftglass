@@ -43,42 +43,64 @@ extension ChampSelectCoordinator {
         guard let championId else { return }
         builds = []
         resetInsight()
-        Task { await loadBuilds(for: championId, session: session) }
+        startLoadingBuilds(for: championId, session: session)
     }
 
-    func loadBuilds(for championId: Int, session: ChampSelectSession?) async {
+    func startLoadingBuilds(for championId: Int, session: ChampSelectSession?) {
+        buildsTask?.cancel()
+        buildsGeneration += 1
+        let generation = buildsGeneration
+        buildsTask = Task {
+            await loadBuilds(for: championId, session: session, generation: generation)
+        }
+    }
+
+    func loadBuilds(for championId: Int, session: ChampSelectSession?, generation: Int? = nil) async {
+        let activeGeneration = generation ?? {
+            buildsGeneration += 1
+            return buildsGeneration
+        }()
         isLoadingBuilds = true
         buildsFailed = false
         if staticData?.champion(championId) == nil { // not loaded yet, or a champion of a newer patch
             prepare(force: true)
             await staticDataTask?.value
         }
-        guard championId == self.championId else { return }
+        guard !Task.isCancelled, activeGeneration == buildsGeneration, championId == self.championId else { return }
         guard let champion = staticData?.champion(championId) else {
             logger.error("Unknown champion \(championId)")
             return markBuildsFailed()
         }
-        let key = champion.id, queue = effectiveQueue, chosenManualRole = manualRole
+        await fetchAndApplyBuilds(
+            championId: championId,
+            championKey: champion.id,
+            championName: champion.name,
+            session: session,
+            generation: activeGeneration
+        )
+    }
+
+    private func fetchAndApplyBuilds(
+        championId: Int,
+        championKey key: String,
+        championName: String,
+        session: ChampSelectSession?,
+        generation: Int
+    ) async {
+        let queue = effectiveQueue, chosenManualRole = manualRole
         loadAugments(championId: championId, queue: queue)
         let assigned = session?.localPosition
         let role = await resolvedLoadRole(
-            assigned: assigned,
-            manual: chosenManualRole,
-            championName: champion.name,
-            mode: queue.mode
+            assigned: assigned, manual: chosenManualRole, championName: championName, mode: queue.mode
         )
+        guard !Task.isCancelled, generation == buildsGeneration else { return }
         let ref = ChampionRef(id: championId, key: key)
-        let loaded = await loader.load(
-            champion: ref,
-            role: role,
-            queue: queue,
-            patch: staticData?.version
-        )
-        guard championId == self.championId, Role(lcuPosition: assigned) == assignedRole,
+        let loaded = await loader.load(champion: ref, role: role, queue: queue, patch: staticData?.version)
+        guard !Task.isCancelled, generation == buildsGeneration,
+              championId == self.championId, Role(lcuPosition: assigned) == assignedRole,
               chosenManualRole == manualRole, Self.buildKey(queue) == Self.buildKey(effectiveQueue)
         else { return }
         applyLoadedBuilds(loaded ?? [], championKey: key, role: role)
-        // Empty means OP.GG has nothing – asking again for the insight would not help.
         if loaded?.isEmpty == false {
             loadInsight(champion: ref, role: role, queue: queue)
         }

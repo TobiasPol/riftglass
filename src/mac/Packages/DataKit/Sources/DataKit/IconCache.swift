@@ -55,6 +55,10 @@ public final class IconCache {
         return image
     }
 
+    public func clearMemory() {
+        memory.removeAllObjects()
+    }
+
     public func prefetch(_ urls: some Sequence<URL>) {
         for url in urls where cachedImage(for: url) == nil && inFlight[url] == nil {
             Task { _ = await image(for: url) }

@@ -60,11 +60,12 @@ struct AugmentLayoutTests {
         layout.columns.joined().filter { $0.rarity == rarity }.reduce(0) { $0 + $1.entries.count }
     }
 
-    @Test func ultrawideGivesGoldTwoColumns() {
+    @Test func ultrawideCapsFallbackListToTwoColumns() {
         let layout = AugmentLayout.make(board: Self.board(), screen: CGSize(width: 3440, height: 1440))
-        #expect(layout.columns.map { $0.map(\.rarity) } == [[.prismatic], [.gold], [.gold], [.silver]])
-        #expect(Self.listed(layout, .gold) == 40)
-        #expect(Self.listed(layout, .prismatic) == 20)
+        #expect(layout.columns.count == 2)
+        #expect(layout.columns.map { $0.map(\.rarity) } == [[.prismatic, .silver], [.gold]])
+        #expect(Self.listed(layout, .gold) == 26)
+        #expect(Self.listed(layout, .prismatic) == 12)
         #expect(!layout.isComplete)
     }
 

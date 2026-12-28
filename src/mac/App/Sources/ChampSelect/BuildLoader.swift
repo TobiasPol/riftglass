@@ -40,8 +40,8 @@ struct BuildLoader {
 
     /// Skill order for the in-game overlay when champ select did not provide one (app started late).
     /// Empty when OP.GG has none for the champion; nil when OP.GG could not be asked (worth a retry).
-    func skillOrder(champion: ChampionRef, role: Role?, queue: GameQueue) async -> [String]? {
-        await load(champion: champion, role: role, queue: queue, patch: nil).map { $0.first?.skillOrder ?? [] }
+    func skillOrder(champion: ChampionRef, role: Role?, queue: GameQueue, patch: String? = nil) async -> [String]? {
+        await load(champion: champion, role: role, queue: queue, patch: patch).map { $0.first?.skillOrder ?? [] }
     }
 
     /// Nil when the request failed; empty when OP.GG has nothing for this champion, role or queue.

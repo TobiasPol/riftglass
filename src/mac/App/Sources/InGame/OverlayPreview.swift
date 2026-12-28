@@ -122,7 +122,7 @@ final class OverlayPreviewController {
 
 extension InGameCoordinator {
     func updateHotkeySettings() {
-        hotkey?.toggleKeyCode = settings.augmentToggleKeyCode
+        hotkey?.toggleKeyCode = settings.resolvedAugmentToggleKeyCode
         refreshAugmentOverlay()
     }
 
@@ -146,13 +146,21 @@ extension InGameCoordinator {
             ranks = [:]
             rankLookup.reset()
         }
-        guard isRunning, settings.ranksEnabled, let region = currentRegion else { return }
+        guard isRunning, settings.ranksEnabled else { return }
+        applyPreloadedRanks(for: snapshot)
+        guard let region = currentRegion else { return }
+        let unresolved = snapshot.players.filter { ranks[$0.displayID] == nil }
+        guard !unresolved.isEmpty else { return }
         rankLookup.lookUp(
-            snapshot.players,
+            unresolved,
             region: region,
             preferredQueue: queue?.isFlex == true ? .flex : .solo
         ) { [weak self] key, rank in
-            self?.ranks[key] = rank
+            guard let self else { return }
+            ranks[key] = rank
+            if let current = self.snapshot {
+                showBannerIfReady(current)
+            }
         }
     }
 
@@ -177,32 +185,63 @@ extension InGameCoordinator {
             settings.updateLatestGame(enriched)
             return
         }
-        let championName = stats.championId.flatMap { champSelect.staticData?.champion($0)?.name }
-            ?? lastGame?.championName
-            ?? String(localized: "Unknown")
+        let champ = stats.championId.flatMap { champSelect.staticData?.champion($0) }
+        let championName = champ?.name ?? lastGame?.championName ?? String(localized: "Unknown")
         if let latest = lastGame, latest.gameId == nil, latest.won == nil,
-           Date().timeIntervalSince(latest.playedAt) < 600 {
+           Date().timeIntervalSince(latest.playedAt) < 600,
+           Self.championsMatch(latest, stats: stats, resolvedChampionName: champ?.name) {
             let enriched = latest.enriched(with: stats)
             lastGame = enriched
             settings.updateLatestGame(enriched)
-        } else if let summary = GameSummary(endOfGame: stats, championName: championName) {
+        } else if let summary = GameSummary(endOfGame: stats, championName: championName, championKey: champ?.id) {
             lastGame = summary
             settings.recordGame(summary)
         }
     }
 
-    /// Screen of the game window (largest window of the game process), else the primary screen.
-    func gameScreen() -> NSScreen? {
+    private static func championsMatch(
+        _ latest: GameSummary,
+        stats: EndOfGameStats,
+        resolvedChampionName: String?
+    ) -> Bool {
+        guard let statsChampId = stats.championId else { return true }
+        if let latestId = latest.championId {
+            return latestId == statsChampId
+        }
+        if let resolvedChampionName {
+            return latest.championName == resolvedChampionName
+        }
+        return true
+    }
+
+    /// Actual bounds of the game window in AppKit coordinates, cached for 2 s to avoid calling
+    /// `CGWindowListCopyWindowInfo` every tick. Falls back to the primary screen frame.
+    func gameBounds() -> CGRect {
+        let now = Date()
+        if let cached = cachedGameBounds, now.timeIntervalSince(cached.updatedAt) < 2.0 {
+            return cached.rect
+        }
         let screens = NSScreen.screens
+        let fallback = screens.first?.frame ?? .zero
         guard let game = NSRunningApplication.runningApplications(withBundleIdentifier: LeagueBundleID.game).first,
               let primary = screens.first
-        else { return screens.first }
+        else { return fallback }
         let raw = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
         let windows = raw.compactMap(WindowInfo.init(dictionary:))
         guard let window = DockGeometry.largestWindow(in: windows, pid: game.processIdentifier) else {
-            return primary
+            return fallback
         }
         let rect = DockGeometry.appKitRect(fromCG: window.bounds, primaryScreenHeight: primary.frame.height)
+        cachedGameBounds = (rect, now)
+        return rect
+    }
+
+    /// Screen of the game window (largest window of the game process), else the primary screen.
+    func gameScreen() -> NSScreen? {
+        let screens = NSScreen.screens
+        guard let primary = screens.first else { return nil }
+        let rect = gameBounds()
+        guard !rect.isEmpty else { return primary }
         let index = DockGeometry.bestScreenIndex(for: rect, in: screens.map(\.frame)) ?? 0
         return screens[index]
     }

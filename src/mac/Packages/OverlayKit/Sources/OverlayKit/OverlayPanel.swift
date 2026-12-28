@@ -59,6 +59,9 @@ public final class OverlayPanel: NSPanel {
         /// League's selection cards), `gap` points away, vertically centred at `centreY` (fraction of
         /// the height from the top). Never leaves the screen.
         case besideCentre(OverlaySide, clearHalfWidth: CGFloat, gap: CGFloat, centreY: CGFloat)
+        /// Horizontally centred bar whose bottom edge sits at `topFraction` of the height from the top
+        /// (directly above the centred selection cards).
+        case cardHeaderBar(clearHalfWidth: CGFloat, topFraction: CGFloat)
     }
 
     /// Pure placement math (AppKit coordinates, origin bottom-left).
@@ -80,6 +83,14 @@ public final class OverlayPanel: NSPanel {
             let centre = frame.maxY - frame.height * centreY
             let y = min(max(frame.minY + margin, centre - size.height / 2), frame.maxY - margin - size.height)
             return CGPoint(x: x, y: y)
+        case let .cardHeaderBar(_, topFraction):
+            let margin: CGFloat = 16
+            let x = min(max(frame.minX + margin, centredX), max(frame.minX + margin, frame.maxX - margin - size.width))
+            let y = min(
+                max(frame.minY + margin, frame.maxY - frame.height * topFraction),
+                max(frame.minY + margin, frame.maxY - margin - size.height)
+            )
+            return CGPoint(x: x, y: y)
         }
     }
 
@@ -90,9 +101,15 @@ public final class OverlayPanel: NSPanel {
 
     public func present(on screen: NSScreen?, anchor: Anchor) {
         guard let screen = screen ?? NSScreen.screens.first else { return }
+        present(in: screen.frame, anchor: anchor)
+    }
+
+    /// Sizes the panel to its SwiftUI content and anchors it within `bounds` (AppKit coordinates).
+    public func present(in bounds: CGRect, anchor: Anchor) {
+        guard !bounds.isEmpty else { return }
         hostingView.layoutSubtreeIfNeeded()
         let size = hostingView.fittingSize
-        let origin = Self.origin(for: anchor, size: size, in: screen.frame)
+        let origin = Self.origin(for: anchor, size: size, in: bounds)
         setFrame(NSRect(origin: origin, size: size), display: true)
         if !isVisible {
             orderFrontRegardless()

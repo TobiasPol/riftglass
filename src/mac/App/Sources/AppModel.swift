@@ -2,6 +2,8 @@ import Foundation
 import LeagueKit
 import Observation
 import os
+import OverlayKit
+import StatsKit
 
 /// Root of the app: watches League processes, owns the LCU connection and switches subsystems
 /// on and off according to `GameflowStateMachine` (PLAN §4.1).
@@ -11,11 +13,13 @@ final class AppModel {
     private(set) var mode: AppMode = .dormant
     private(set) var isLCUConnected = false
     private(set) var setupError: String?
+    var dockPlacement: DockPlacement?
+    var isPanelEffectivelyCollapsed = false
     let champSelect: ChampSelectCoordinator
     let inGame: InGameCoordinator
     let settings: AppSettings
 
-    @ObservationIgnored private var machine = GameflowStateMachine()
+    @ObservationIgnored var machine = GameflowStateMachine()
     @ObservationIgnored private let watcher = ClientWatcher()
     @ObservationIgnored private var connection: LCUConnection?
     @ObservationIgnored private var watchTask: Task<Void, Never>?
@@ -24,7 +28,11 @@ final class AppModel {
     @ObservationIgnored private var postGameTask: Task<Void, Never>?
     @ObservationIgnored private var postGameTaskID = UUID()
     @ObservationIgnored private var postGameEnriched = false
+    @ObservationIgnored var preloadRanksTask: Task<Void, Never>?
     @ObservationIgnored private var evaluator: LocalTrustEvaluator?
+    @ObservationIgnored var panel: ChampSelectPanel?
+    @ObservationIgnored var dock: ClientDockController?
+    @ObservationIgnored var expandedOverrideForMode: AppMode?
     @ObservationIgnored private let logger = Logger(subsystem: "de.polleydigital.riftglass", category: "AppModel")
 
     init(settings: AppSettings = .shared) {
@@ -56,6 +64,8 @@ final class AppModel {
         guard let pid = processes.clientUxPID else { return disconnect() }
         if connection?.pid != pid {
             connect(to: pid)
+        } else if shouldDock(in: mode) {
+            updateDockState()
         }
     }
 
@@ -76,6 +86,8 @@ final class AppModel {
         augmentPicksTask = nil
         postGameTask?.cancel()
         postGameTask = nil
+        preloadRanksTask?.cancel()
+        preloadRanksTask = nil
         postGameEnriched = false
         guard let connection else { return }
         connection.stop()
@@ -94,6 +106,9 @@ final class AppModel {
             rememberRegion(client)
         case let .phase(phase):
             let changed = apply(.phaseChanged(phase))
+            if phase == .gameStart, let client = champSelect.lcu {
+                preloadGameRanks(client: client)
+            }
             if !changed, mode == .postGame, !postGameEnriched,
                phase == .preEndOfGame || phase == .endOfGame {
                 fetchPostGameStats()
@@ -130,7 +145,7 @@ final class AppModel {
     }
 
     /// The LCU is closed in game, so the augments of past games are stored while it runs.
-    private func refreshAugmentPicks(_ client: LCUClient) {
+    private func refreshAugmentPicks(_ client: LCUClient, isRetry: Bool = false) {
         augmentPicksTask?.cancel()
         augmentPicksTask = Task { [weak self, logger] in
             do {
@@ -143,6 +158,10 @@ final class AppModel {
                 logger.info("Augment picks of \(merged.count) Mayhem games known")
             } catch {
                 logger.notice("Match history unavailable: \(String(describing: type(of: error)), privacy: .public)")
+                guard !isRetry, !Task.isCancelled, let self, mode == .postGame else { return }
+                try? await Task.sleep(for: .seconds(6))
+                guard !Task.isCancelled, mode == .postGame, isLCUConnected else { return }
+                refreshAugmentPicks(client, isRetry: true)
             }
         }
     }
@@ -152,8 +171,9 @@ final class AppModel {
         guard let newMode = machine.handle(input) else { return false }
         logger.info("Mode → \(String(describing: newMode), privacy: .public)")
         mode = newMode
-        if newMode == .champSelect, let pid = machine.processes.clientUxPID {
-            champSelect.activate(clientPID: pid)
+        expandedOverrideForMode = nil
+        if newMode == .champSelect {
+            champSelect.activate()
             if let client = champSelect.lcu {
                 refreshAugmentPicks(client)
             }
@@ -164,6 +184,8 @@ final class AppModel {
             champSelect.prepare()
             inGame.start(evaluator: evaluator, rememberedQueue: settings.lastQueue)
         } else {
+            preloadRanksTask?.cancel()
+            preloadRanksTask = nil
             inGame.stop()
         }
         postGameEnriched = false
@@ -173,6 +195,7 @@ final class AppModel {
             postGameTask?.cancel()
             postGameTask = nil
         }
+        updateDockState()
         return true
     }
 

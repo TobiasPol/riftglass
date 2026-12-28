@@ -42,6 +42,10 @@ public actor DataDragon {
         }
     }
 
+    public func clearMemory() {
+        loaded = [:]
+    }
+
     public func staticData(version: String) async throws -> StaticData {
         if let data = loaded[version] {
             return data

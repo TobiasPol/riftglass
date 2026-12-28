@@ -9,6 +9,7 @@ extension ChampSelectCoordinator {
     }
 
     func importRunes(_ build: BuildOption) {
+        recordManualImport(runes: true, spells: false, items: false)
         perform(String(localized: "Runes"), build: build) { [mode] actions, mapping in
             guard mode.usesRunePages else {
                 throw MissingDataError.unsupportedInMode(String(localized: "Rune pages"), mode)
@@ -18,6 +19,7 @@ extension ChampSelectCoordinator {
     }
 
     func setSpells(_ build: BuildOption) {
+        recordManualImport(runes: false, spells: true, items: false)
         perform(String(localized: "Spells"), build: build) { actions, mapping in
             guard let spells = mapping.spells else { throw MissingDataError.spells }
             try await actions.setSpells(spells)
@@ -25,6 +27,7 @@ extension ChampSelectCoordinator {
     }
 
     func importItemSet(_ build: BuildOption) {
+        recordManualImport(runes: false, spells: false, items: true)
         perform(String(localized: "Item set"), build: build) { [mode] actions, mapping in
             guard mode.itemSetMapId != nil else {
                 throw MissingDataError.unsupportedInMode(String(localized: "Item sets"), mode)
@@ -35,12 +38,22 @@ extension ChampSelectCoordinator {
 
     /// Runs the selected imports that make sense in the current mode; collects failures instead of
     /// stopping at the first one.
-    func runSteps(_ label: String, build: BuildOption, runes: Bool, spells: Bool, items: Bool) {
+    func runSteps(
+        _ label: String,
+        build: BuildOption,
+        runes: Bool,
+        spells: Bool,
+        items: Bool,
+        isAutomatic: Bool = false
+    ) {
         let mode = mode
         let hasRunes = runes && mode.usesRunePages
         let hasSpells = spells && build.validSpells != nil
         let hasItems = items && mode.itemSetMapId != nil && !build.itemBlocks.isEmpty
         guard hasRunes || hasSpells || hasItems else { return }
+        if !isAutomatic {
+            recordManualImport(runes: hasRunes, spells: hasSpells, items: hasItems)
+        }
         perform(label, build: build) { actions, mapping in
             var steps: [(String, () async throws -> Void)] = []
             if hasRunes {
@@ -99,6 +112,18 @@ extension ChampSelectCoordinator {
             }
             autoImportIfNeeded() // the pick may have changed while this import ran
         }
+    }
+
+    private func recordManualImport(runes: Bool, spells: Bool, items: Bool) {
+        guard let championId else { return }
+        let key = "\(session?.gameId ?? 0)-\(championId)"
+        let current = manualImports?.key == key ? manualImports : nil
+        manualImports = ManualImports(
+            key: key,
+            runes: (current?.runes ?? false) || runes,
+            spells: (current?.spells ?? false) || spells,
+            items: (current?.items ?? false) || items
+        )
     }
 }
 

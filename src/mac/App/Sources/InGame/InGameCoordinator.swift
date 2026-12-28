@@ -13,7 +13,7 @@ import SwiftUI
 final class InGameCoordinator {
     private(set) var snapshot: LiveGameSnapshot?
     var ranks: [String: PlayerRank] = [:]
-    private(set) var isTabHeld = false
+    var isTabHeld = false
     var lastGame: GameSummary?
     /// Detected mode of the running game (lobby queue if plausible, else Live Client).
     private(set) var queue: GameQueue?
@@ -23,13 +23,19 @@ final class InGameCoordinator {
     @ObservationIgnored let preview = OverlayPreviewController()
     @ObservationIgnored let rankLookup = RankLookup()
     @ObservationIgnored var rankRegion: String?
+    @ObservationIgnored var preloadedRanks: [PreloadedPlayerRank] = []
     @ObservationIgnored private var liveClient: LiveClient?
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored var hotkey: HotkeyMonitor?
-    @ObservationIgnored private var tabPanel: OverlayPanel?
-    @ObservationIgnored private var bannerPanel: OverlayPanel?
-    @ObservationIgnored private var bannerDismissTask: Task<Void, Never>?
-    @ObservationIgnored private var bannerShown = false
+    @ObservationIgnored var tabPanel: OverlayPanel?
+    @ObservationIgnored var lastTabLayoutKey: String?
+    @ObservationIgnored var bannerPanel: OverlayPanel?
+    @ObservationIgnored var bannerDismissTask: Task<Void, Never>?
+    @ObservationIgnored var bannerRemaining: TimeInterval = 20
+    @ObservationIgnored var bannerVisibleSince: Date?
+    @ObservationIgnored var bannerDone = false
+    @ObservationIgnored var firstSnapshotAt: Date?
+    @ObservationIgnored var cachedGameBounds: (rect: CGRect, updatedAt: Date)?
     @ObservationIgnored private var rememberedQueue: GameQueue?
     /// What the skill-point overlay currently shows (nil = hidden).
     @ObservationIgnored var skillAdvice: SkillAdvice?
@@ -50,10 +56,15 @@ final class InGameCoordinator {
     /// Runs only while the augment list waits for a card click.
     @ObservationIgnored let cardClicks = ClickMonitor()
     @ObservationIgnored var augmentTask: Task<Void, Never>?
-    /// Failed OP.GG loads this game; bounds the retries (`loadAugmentBoardIfNeeded`).
+    @ObservationIgnored var recognizedOffer: RecognizedAugmentOffer?
+    @ObservationIgnored var cardScanTask: Task<Void, Never>?
     @ObservationIgnored var augmentLoadFailures = 0
-    /// Hides the skill pill the moment another app comes to the front (snapshots may pause).
+    @ObservationIgnored var shopPanel: OverlayPanel?
+    @ObservationIgnored var shownShopItemID: Int?
+    @ObservationIgnored var shopWasDead = false
+    @ObservationIgnored var shopRespawnedAt: Double?
     @ObservationIgnored var activationObserver: (any NSObjectProtocol)?
+    @ObservationIgnored var screenObserver: (any NSObjectProtocol)?
     @ObservationIgnored private let logger = Logger(subsystem: "de.polleydigital.riftglass", category: "InGame")
 
     init(champSelect: ChampSelectCoordinator, settings: AppSettings) {
@@ -75,10 +86,12 @@ final class InGameCoordinator {
         self.rememberedQueue = rememberedQueue
         resetSkills()
         resetAugments()
+        resetShopReady()
         ranks = [:]
         rankRegion = nil
         rankLookup.reset()
-        bannerShown = false
+        resetBanner()
+        cachedGameBounds = nil
         let client = LiveClient(evaluator: evaluator)
         liveClient = client
         pollTask = Task { [weak self] in
@@ -96,8 +109,6 @@ final class InGameCoordinator {
             lastGame = summary
             settings.recordGame(summary)
         }
-        // First: hiding the augment list brings the skill pill back for a current snapshot, and after the
-        // game nothing would ever hide it again.
         snapshot = nil
         pollTask?.cancel()
         pollTask = nil
@@ -108,12 +119,14 @@ final class InGameCoordinator {
         hotkey = nil
         rankLookup.reset()
         rankRegion = nil
-        bannerDismissTask?.cancel()
-        bannerDismissTask = nil
+        preloadedRanks = []
+        resetBanner()
+        cachedGameBounds = nil
         tabPanel?.dismiss()
-        bannerPanel?.dismiss()
+        lastTabLayoutKey = nil
         resetSkills()
         resetAugments()
+        resetShopReady()
         isTabHeld = false
         logger.info("Game ended")
     }
@@ -121,8 +134,9 @@ final class InGameCoordinator {
     // MARK: - Snapshots
 
     private func handle(_ snapshot: LiveGameSnapshot) {
-        guard isRunning else { return } // already on its way when the game ended
+        guard isRunning else { return }
         if self.snapshot == nil {
+            firstSnapshotAt = Date()
             let region = settings.effectiveRegion ?? "nil"
             logger.notice("""
             First snapshot: \(snapshot.players.count) players, me=\(snapshot.me != nil), \
@@ -139,20 +153,13 @@ final class InGameCoordinator {
         }
         self.snapshot = snapshot
         logTick(snapshot)
-        updateSkillOverlay(snapshot)
+        // Strict overlay priority: augments first (prevents a 70 ms skill-pill flash at t=0).
         updateAugmentOverlay(snapshot)
+        updateSkillOverlay(snapshot)
+        updateShopReadyOverlay(snapshot)
         queryRanksIfNeeded(for: snapshot)
-        // Game time stays 0 on the loading screen (98 s live) – the banner would expire unseen.
-        if !bannerShown, settings.ranksEnabled, settings.effectiveRegion != nil,
-           snapshot.players.count > 1, snapshot.players.contains(where: { $0.isBot != true }),
-           snapshot.stats.gameTime > 0,
-           NSWorkspace.shared.frontmostApplication?.bundleIdentifier == LeagueBundleID.game {
-            bannerShown = true
-            showBanner()
-        }
-        if isTabHeld {
-            tabPanel?.present(on: gameScreen())
-        }
+        showBannerIfReady(snapshot)
+        refreshTabLayoutIfChanged(snapshot)
     }
 
     /// Debug trace, one line per snapshot (`info` is not persisted; `log stream --level info`).
@@ -175,7 +182,7 @@ final class InGameCoordinator {
             return
         }
         let monitor = HotkeyMonitor()
-        monitor.toggleKeyCode = settings.augmentToggleKeyCode
+        monitor.toggleKeyCode = settings.resolvedAugmentToggleKeyCode
         monitor.isActive = { NSWorkspace.shared.frontmostApplication?.bundleIdentifier == LeagueBundleID.game }
         monitor.onTabChange = { [weak self] down in
             guard let self, settings.tabOverlayEnabled || !down else { return }
@@ -188,50 +195,11 @@ final class InGameCoordinator {
         logger.notice("Hotkeys started: \(monitor.isRunning)")
     }
 
-    private func setTabHeld(_ held: Bool) {
-        isTabHeld = held
-        refreshAugmentOverlay() // the Tab panel lists the augments itself and would overlap
-        guard held, snapshot != nil else {
-            tabPanel?.dismiss()
-            return
-        }
-        adaptAugmentBoard()
-        if tabPanel == nil {
-            tabPanel = OverlayPanel(rootView: TabOverlayView(coordinator: self))
-        }
-        tabPanel?.present(on: gameScreen())
-    }
-
-    /// Mayhem opens the augment cards at match start and announces the mode at the top centre, so the
-    /// banner goes right of the cards there, stacked to fit (the augment list is on the left).
-    private var bannerAnchor: OverlayPanel.Anchor {
-        queue?.mode == .aramMayhem ? Self.cardSide(.right) : .top(120)
-    }
-
-    /// Shows the ranks of all players for a few seconds at the start of the game.
-    private func showBanner() {
-        guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == LeagueBundleID.game else { return }
-        let view = RanksBannerView(coordinator: self, stacked: queue?.mode == .aramMayhem)
-        if let bannerPanel {
-            bannerPanel.update(rootView: view)
-        } else {
-            bannerPanel = OverlayPanel(rootView: view)
-        }
-        bannerPanel?.present(on: gameScreen(), anchor: bannerAnchor)
-        bannerDismissTask?.cancel()
-        bannerDismissTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(20))
-            guard !Task.isCancelled else { return }
-            self?.bannerPanel?.dismiss()
-        }
-    }
-
     func dismissGameOverlaysOnDeactivate() {
         hideSkills()
+        hideShopReady()
         refreshAugmentOverlay()
         setTabHeld(false)
-        bannerDismissTask?.cancel()
-        bannerDismissTask = nil
-        bannerPanel?.dismiss()
+        pauseBanner()
     }
 }

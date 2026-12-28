@@ -24,6 +24,9 @@ struct MenuBarContent: View {
                 .toggleStyle(.switch)
                 .controlSize(.mini)
                 .font(.reading)
+                .onChange(of: model.settings.augmentOverlayEnabled) { _, _ in
+                    model.inGame.applySettingsChanged()
+                }
                 buttons
                 Text(Disclaimer.short).font(.note).foregroundStyle(Palette.tertiaryText)
                     .fixedSize(horizontal: false, vertical: true)

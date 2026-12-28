@@ -14,6 +14,10 @@ extension InGameCoordinator {
             NSWorkspace.shared.notificationCenter.removeObserver(activationObserver)
             self.activationObserver = nil
         }
+        if let screenObserver {
+            NotificationCenter.default.removeObserver(screenObserver)
+            self.screenObserver = nil
+        }
         hideSkills()
     }
 
@@ -29,9 +33,13 @@ extension InGameCoordinator {
             let isGame = app?.bundleIdentifier == LeagueBundleID.game
             MainActor.assumeIsolated {
                 guard let self else { return }
+                self.cachedGameBounds = nil
                 if isGame {
                     if let snapshot = self.snapshot {
+                        self.updateAugmentOverlay(snapshot)
                         self.updateSkillOverlay(snapshot)
+                        self.updateShopReadyOverlay(snapshot)
+                        self.showBannerIfReady(snapshot)
                     }
                     self.refreshAugmentOverlay()
                 } else {
@@ -39,10 +47,19 @@ extension InGameCoordinator {
                 }
             }
         }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.cachedGameBounds = nil }
+        }
     }
 
     func updateSkillOverlay(_ snapshot: LiveGameSnapshot) {
-        guard settings.skillOverlayEnabled, augmentPanel?.isVisible != true, let active = snapshot.activePlayer,
+        guard settings.skillOverlayEnabled, !isTabHeld, augmentPanel?.isVisible != true,
+              snapshot.stats.gameTime > 0, bannerPanel?.isVisible != true,
+              let active = snapshot.activePlayer,
               let me = snapshot.me,
               let order = resolveSkillOrder(for: me)
         else { return hideSkills() }
@@ -55,6 +72,7 @@ extension InGameCoordinator {
         // Shielding level floats above everything – only show it while the game is in front.
         let gameInFront = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == LeagueBundleID.game
         guard let advice, gameInFront else { return hideSkills() }
+        hideShopReady()
         guard advice != skillAdvice || skillPanel?.isVisible != true else { return }
         skillAdvice = advice
         let view = SkillOverlayView(advice: advice)
@@ -63,7 +81,7 @@ extension InGameCoordinator {
         } else {
             skillPanel = OverlayPanel(rootView: view)
         }
-        skillPanel?.present(on: gameScreen(), anchor: .bottomFraction(settings.skillOverlayOffset))
+        skillPanel?.present(in: gameBounds(), anchor: .bottomFraction(settings.skillOverlayOffset))
     }
 
     func hideSkills() {
@@ -99,6 +117,7 @@ extension InGameCoordinator {
         let champion = ChampionRef(id: data.flatMap { Int($0.key) } ?? 0, key: me.championKey, name: data?.name)
         let name = data?.name ?? me.championName
         let needsRates = queue.mode.hasLanes && Role(lcuPosition: me.position) == nil
+        let patch = champSelect.staticData?.version
         skillOrderTask = Task { [weak self, champSelect] in
             let role = await BuildLoader.resolveRole(
                 assigned: me.position,
@@ -106,7 +125,7 @@ extension InGameCoordinator {
                 mode: queue.mode,
                 rates: needsRates ? champSelect.loadRoleRates() : nil
             )
-            let order = await BuildLoader().skillOrder(champion: champion, role: role, queue: queue)
+            let order = await champSelect.loader.skillOrder(champion: champion, role: role, queue: queue, patch: patch)
             if order == nil {
                 try? await Task.sleep(for: .seconds(30))
             }

@@ -70,6 +70,8 @@ public struct GameQueue: Codable, Equatable, Sendable {
 public struct GameflowSession: Decodable, Equatable, Sendable {
     public struct GameData: Decodable, Equatable, Sendable {
         public let queue: Queue?
+        public let teamOne: [GameflowTeamPlayer]?
+        public let teamTwo: [GameflowTeamPlayer]?
     }
 
     public struct Queue: Decodable, Equatable, Sendable {

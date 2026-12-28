@@ -162,4 +162,56 @@ struct GameSummaryTests {
         #expect(coordinator.ranks.isEmpty)
         #expect(coordinator.rankRegion == "NA")
     }
+
+    @Test func decodesLegacyGameSummaryWithoutChampionKeyOrId() throws {
+        let legacyJSON = """
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "playedAt": 0,
+          "championName": "Ahri",
+          "kills": 5,
+          "deaths": 2,
+          "assists": 7,
+          "minutes": 25,
+          "buildDone": 3,
+          "buildTotal": 4
+        }
+        """
+        let decoded = try JSONDecoder().decode(GameSummary.self, from: Data(legacyJSON.utf8))
+        #expect(decoded.championName == "Ahri")
+        #expect(decoded.championKey == nil)
+        #expect(decoded.championId == nil)
+    }
+
+    @MainActor
+    @Test func applyEndOfGameStatsDoesNotMergeDifferentChampion() throws {
+        let suite = "de.polleydigital.riftglass.tests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let settings = AppSettings(defaults: defaults)
+        let coordinator = InGameCoordinator(
+            champSelect: ChampSelectCoordinator(settings: settings),
+            settings: settings
+        )
+        let previous = GameSummary(
+            championName: "Garen",
+            championId: 86,
+            kills: 1,
+            deaths: 1,
+            assists: 1,
+            csPerMinute: 6.0,
+            minutes: 15,
+            buildDone: 1,
+            buildTotal: 4
+        )
+        coordinator.lastGame = previous
+        settings.recordGame(previous)
+
+        // End-of-game stats belong to championId 103 (Ahri), not 86 (Garen).
+        coordinator.applyEndOfGameStats(sampleEOG())
+        #expect(settings.recentGames.count == 2)
+        #expect(settings.recentGames.first?.gameId == 99)
+        #expect(settings.recentGames.last?.won == nil)
+    }
 }

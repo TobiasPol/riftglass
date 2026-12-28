@@ -71,7 +71,8 @@ struct AugmentLayout: Equatable {
 
     static func make(board: AugmentBoard, screen: CGSize) -> AugmentLayout {
         let free = screen.width / 2 - screen.height * clearHalfWidth - gap - 16 - 2 * SheetMetrics.margin
-        let fitting = Int((free + gutter) / (columnWidths.lowerBound + gutter))
+        // Cap the fallback side list to 2 columns so it stays compact even on 21:9 ultrawides.
+        let fitting = min(2, Int((free + gutter) / (columnWidths.lowerBound + gutter)))
         let rows = max(6, Int((screen.height * 0.6 - chromeHeight) / rowHeight))
         let groups = grouped(board.columns, columns: max(1, fitting))
         let columns = groups.flatMap { group in

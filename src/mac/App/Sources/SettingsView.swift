@@ -28,7 +28,7 @@ struct SettingsView: View {
                 DiagnosticsSettingsSection(model: model, settings: settings)
             }
             tab("Champ Select", systemImage: "person.2") {
-                ChampSelectSettingsSections(settings: settings)
+                ChampSelectSettingsSections(model: model, settings: settings)
             }
             tab("In game", systemImage: "gamecontroller") {
                 InGameSettingsSections(model: model, settings: settings)
